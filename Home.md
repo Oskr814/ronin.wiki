@@ -1,1 +1,24 @@
-Welcome to the ronin wiki!
+> *Del japonés 浪人 (rōnin): samurai sin señor, que actúa por su propio juicio.*
+
+ronin orquesta agentes autónomos (Claude Code) para desarrollo dirigido por specs. Un humano le asigna un spec o un issue en GitHub y ronin:
+
+- trocea el trabajo en slices chicos y revisables (PRs apilados);
+- corre tests e2e y pide review externa (Copilot) por su cuenta;
+- responde a pedidos y comentarios de review en los PRs;
+- se reanuda solo tras cortes de cuota, sin sesión continua;
+- escala a un humano por email cuando se bloquea de verdad, en vez de improvisar;
+- corre en paralelo entre varios runners sin pisarse.
+
+## Documentación
+
+**Para usarlo desde GitHub**
+- [Comandos](Comandos): asignar trabajo, `@ronin-agent`, `/fix-comments`, `/spike`
+- [Bloqueos](Bloqueos): cuándo ronin se detiene y avisa a un humano
+
+**Para operar un runner**
+- [Setup](Setup): instalación, cuenta de GitHub, cron
+- [Webhooks](Webhooks): reaccionar al instante en vez de esperar al próximo tick
+- [Changelog](Changelog): publicación automática de releases
+
+**Para desarrollar ronin**
+- [Arquitectura](Arquitectura): diseño y specs de cada feature
