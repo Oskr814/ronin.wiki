@@ -12,7 +12,7 @@ ronin orquesta agentes autónomos (Claude Code) para desarrollo dirigido por spe
 ## Documentación
 
 **Para usarlo desde GitHub**
-- [Comandos](Comandos): asignar trabajo, `@ronin-agent`, `/fix-comments`, `/spike`
+- [Comandos](Comandos): asignar trabajo, `@ronin-agent`, `/fix-comments`, `/spike`, `/help`
 - [Bloqueos](Bloqueos): cuándo ronin se detiene y avisa a un humano
 
 **Para operar un runner**
