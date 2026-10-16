@@ -1,4 +1,4 @@
-Una página de solo lectura con lo que está haciendo ronin. Se ve solo por la tailnet y pide entrar con GitHub. El diseño completo está en `docs/DESIGN.md` §15.
+Una página con lo que está haciendo ronin, desde la que también se le pueden pedir los comandos más usados. Se ve solo por la tailnet y pide entrar con GitHub. El diseño completo está en `docs/DESIGN.md` §15.
 
 ## Qué muestra
 
@@ -7,11 +7,25 @@ Una página de solo lectura con lo que está haciendo ronin. Se ve solo por la t
   - *Necesitan a alguien*: los issues bloqueados.
   - Cada repo con sus issues en curso, las slices de cada uno y lo que espera ("esperando review en #881", "aprobado, falta el merge de #401").
   - El PR de exploración y lo que corrió en los últimos días.
-- **En el centro:** el transcript de cada corrida, paso a paso, en vivo mientras corre.
+- **En el centro, la ficha del issue o PR:**
+  - Su estado: si el PR tiene conflictos, sus checks y la review.
+  - Lo que hicieron los agentes: la última corrida, o la que está corriendo con sus últimos pasos en vivo.
+  - Pestañas con la descripción del issue, la de su PR y los comentarios, como en GitHub.
+  - El transcript completo de cada corrida, paso a paso, se abre desde ahí.
 - **A la derecha:** el motivo de un bloqueo y cómo destrabarlo, las slices con sus PRs y checks, la preview con su URL y los datos de la corrida (modelo, cuenta, duración, costo).
 - **Abajo:** el uso de cada cuenta de Claude (ventana de 5 horas y semanal), los agentes corriendo, la cola, las previews y el último tick.
 
 Se actualiza sola, sin recargar la página.
+
+## Pedirle algo a ronin
+
+El botón **Acciones** de la ficha muestra lo que se le puede pedir a ese issue o PR en ese momento:
+- Resolver conflictos (`/resolve-conflicts`).
+- Levantar, actualizar o bajar la preview (`/preview`, `/preview stop`). Podés agregar qué preparar.
+- Activar o desactivar el auto-merge (`/auto-merge`).
+- En un issue bloqueado, **Responder y destrabar**: escribís la respuesta, ronin la comenta en el issue y lo vuelve a pasar a `ronin:in-progress`.
+
+Antes de pedirlo, ves el comentario que va a dejar ronin, por ejemplo *"**Oskr814** pidió `/resolve-conflicts` desde el tablero."*. Corre lo mismo que si lo hubieras comentado en GitHub, y la respuesta llega en el mismo issue o PR. Así el equipo ve quién pidió qué. Para lo demás (`/fix-comments`, `/spike`, pedidos en palabras) se sigue comentando en GitHub; ver [Comandos](Comandos).
 
 ## Activarlo
 
