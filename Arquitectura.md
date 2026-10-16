@@ -26,4 +26,6 @@ El diseño vive en el repo, no en esta wiki: el código lo referencia desde sus 
 | `worktree.ts` | Un worktree aislado por tarea. |
 | `stack.ts` / `checklist.ts` | PRs apilados y checklist de slices del issue de tracking. |
 | `claim.ts` / `concurrency.ts` | Coordinación entre runners y paralelismo dentro de un tick. |
-| `webhook-server.ts` | Servidor opcional que adelanta ticks ante eventos de GitHub. |
+| `server/` | El servidor de ronin: los webhooks de GitHub (un handler por evento), el login y la API del tablero. |
+| `web/` | La aplicación web del tablero. |
+| `run-record.ts` / `claude-usage.ts` | El registro de cada corrida de agente y el uso de cada cuenta de Claude, que lee el tablero. |

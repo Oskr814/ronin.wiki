@@ -7,6 +7,7 @@
 **Operación**
 - [Setup](Setup)
 - [Webhooks](Webhooks)
+- [Tablero](Tablero)
 - [Changelog](Changelog)
 
 **Desarrollo**

@@ -19,7 +19,8 @@ ronin orquesta agentes autónomos (Claude Code) para desarrollo dirigido por spe
 
 **Para operar un runner**
 - [Setup](Setup): instalación, cuenta de GitHub, cron
-- [Webhooks](Webhooks): reaccionar al instante en vez de esperar al próximo tick
+- [Webhooks](Webhooks): el servidor de ronin, para reaccionar al instante en vez de esperar al próximo tick
+- [Tablero](Tablero): ver qué está haciendo ronin, desde la tailnet
 - [Changelog](Changelog): publicación automática de releases
 
 **Para desarrollar ronin**
