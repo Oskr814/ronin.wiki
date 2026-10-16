@@ -13,7 +13,7 @@ Una página con lo que está haciendo ronin, desde la que también se le pueden 
   - Pestañas con la descripción del issue, la de su PR y los comentarios, como en GitHub.
   - En un PR de exploración, primero la pestaña **Fichas**, para revisarlo (ver abajo).
   - El transcript completo de cada corrida, paso a paso, se abre desde ahí.
-- **A la derecha:** el motivo de un bloqueo y cómo destrabarlo, las slices con sus PRs y checks, la preview con su URL y los datos de la corrida (modelo, cuenta, duración, costo).
+- **A la derecha:** el motivo de un bloqueo y cómo destrabarlo, las slices con sus PRs y checks, la preview con su URL (mientras ronin prepara los datos de prueba, lo dice y la URL todavía no se abre) y los datos de la corrida (modelo, cuenta, duración, costo).
 - **Abajo:** el uso de cada cuenta de Claude (ventana de 5 horas y semanal), los agentes corriendo, la cola, las previews y el último tick.
 
 Se actualiza sola, sin recargar la página.
@@ -43,7 +43,7 @@ Para decidir sobre una ficha:
 | **Pedir cambios** (`c`) | Lo que hay que cambiar; podés marcar que rehaga la captura del después |
 | **Más → Pedir un issue aparte** | `Abrí un issue aparte: <qué>` |
 | **Más → Preguntar**, o la caja de la conversación | Tu texto |
-| **Dejarla así** (`a`) | Nada: es una marca de tu navegador para llevar la cuenta de lo revisado |
+| **Aprobar** (`a`) | Nada todavía: la marca como *Para aprobar* en tu navegador y cuenta para lo revisado. Se aprueba de verdad cuando aprobás el PR |
 
 ronin aplica cada comentario como si lo hubieras escrito en GitHub y responde en la conversación de la ficha; la página lo muestra sola.
 
