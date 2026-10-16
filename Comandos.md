@@ -115,7 +115,7 @@ En un issue sin asignar: `@ronin-agent /prototype <app> [instrucción]`. ronin l
 
 En un issue: `@ronin-agent /explore <app> [cantidad de funciones]` (hasta 10). ronin levanta la app, usa esas funciones como cada rol en desktop y mobile, y deja lo que encuentra en el PR de exploración abierto (o abre uno). Cada propuesta lleva capturas del antes y el después.
 
-En el PR comentás sobre cada ficha para rechazarla, corregirla o pedir un issue aparte. Al aprobarlo, ronin abre un issue por cada propuesta que quedó en pie y lo mergea. Las apps listadas en `explore` de `repos.json` se exploran solas de noche. Detalle: [`docs/DESIGN.md` §11](https://github.com/Oskr814/ronin/blob/main/docs/DESIGN.md).
+En el PR comentás sobre cada ficha para rechazarla, corregirla o pedir un issue aparte; también se puede desde la pestaña *Fichas* del [Tablero](Tablero). Al aprobarlo, ronin abre un issue por cada propuesta que quedó en pie y lo mergea. Las apps listadas en `explore` de `repos.json` se exploran solas de noche. Detalle: [`docs/DESIGN.md` §11](https://github.com/Oskr814/ronin/blob/main/docs/DESIGN.md).
 
 ## `/help`: ver los comandos disponibles acá
 
