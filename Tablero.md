@@ -73,6 +73,9 @@ Si el repo sincroniza sus issues con Linear, el tablero y ronin lo aprovechan:
   - A la izquierda, un filtro **Ciclo N / Todos** y otro por proyecto. Con el filtro, la lista muestra todos los issues abiertos del ciclo o del proyecto, también los del equipo. El navegador recuerda los filtros.
   - *Hoy* suma el ciclo actual (ver arriba).
   - Si no alcanzan los lugares para agentes, ronin toma primero los issues del ciclo actual.
+  - En **Nuevo issue** elegís, si querés, el proyecto y el ciclo. El issue se crea en GitHub, y apenas la sincronización lo crea en Linear, ronin le pone lo que elegiste.
+  - El issue de tracking que nace de un spec toma el proyecto del issue del que salió, si lo tiene y el nuevo todavía no tiene uno.
+  - Opcional: los issues que abre la exploración pueden ir a un proyecto fijo por app (`"explorationProject": { "backoffice": "<proyecto>" }` dentro de `linear` en `repos.json`). Sin eso, quedan sin proyecto.
 
 Sin key, nada de esto aparece y el tablero funciona igual.
 
