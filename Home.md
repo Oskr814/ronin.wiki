@@ -16,6 +16,7 @@ ronin orquesta agentes autónomos (Claude Code) para desarrollo dirigido por spe
 **Para usarlo desde GitHub**
 - [Comandos](Comandos): asignar trabajo, `@ronin-agent`, `/fix-comments`, `/preview`, `/auto-merge`, `/spike`, `/spec`, `/prototype`, `/explore`, `/help`
 - [Bloqueos](Bloqueos): cuándo ronin se detiene y avisa a un humano
+- [Portal de pedidos](Portal-de-pedidos): ajustes chicos pedidos por la gente que usa las apps, sin GitHub, y cómo seguirlos desde el tablero
 
 **Para operar un runner**
 - [Setup](Setup): instalación, cuenta de GitHub, cron

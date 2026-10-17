@@ -3,6 +3,7 @@
 **Uso**
 - [Comandos](Comandos)
 - [Bloqueos](Bloqueos)
+- [Portal de pedidos](Portal-de-pedidos)
 
 **Operación**
 - [Setup](Setup)

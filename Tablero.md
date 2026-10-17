@@ -25,6 +25,8 @@ Una página con lo que está haciendo ronin, desde la que también se le pueden 
 
 Se actualiza sola, sin recargar la página.
 
+**Pedidos del portal:** lo que la gente pide desde el portal de pedidos tiene su propia página en el tablero (`/pedidos`), con la actividad de cada pedido, y la pestaña *Usuarios*, solo para administradores, para administrar quién entra. Ver [Portal de pedidos](Portal-de-pedidos).
+
 ## Pedirle algo a ronin
 
 El botón **Acciones** de la ficha muestra lo que se le puede pedir a ese issue o PR en ese momento:

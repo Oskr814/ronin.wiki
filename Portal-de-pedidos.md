@@ -1,0 +1,72 @@
+Un portal público, `https://ronin-agent.redmotoshn.com`, para que la gente que usa las aplicaciones le pida a ronin ajustes chicos sin cuenta de GitHub. Desde el [Tablero](Tablero), el equipo sigue cada pedido y administra quién entra. El diseño completo está en `docs/DESIGN.md` §16.
+
+## Cómo funciona un pedido
+
+1. **La persona entra** con correo y contraseña, elige la aplicación y le cuenta a ronin qué necesita, con texto y capturas.
+2. **ronin lo lee y revisa el código.** Puede preguntarle algo (hasta 3 veces), responderle si no hay nada que cambiar, o decidir si es un ajuste chico o algo para el equipo. Ante la duda, lo pasa al equipo.
+3. **Si es chico, le muestra un prototipo:** capturas del antes y el después, hechas con la app levantada y un cambio borrador. La persona lo aprueba, pide un ajuste (hasta 3 prototipos en total) o elige *No me sirve*.
+4. **Aprobado:** ronin abre un issue asignado a sí mismo, con label `ronin:portal`, hace el cambio en un PR y le pone `ronin:auto-merge`. El PR **se mergea cuando un dev lo aprueba** y el CI está verde. La persona recibe "listo, sale en la próxima actualización".
+5. **Si es grande, o la persona no aprueba el prototipo:** ronin abre un issue para el equipo, sin asignar. Cuando se cierra, la persona recibe un correo: resuelto si se cerró como completado, o que no se hará por ahora si se cerró como no planeado.
+
+**Cancelar:** la persona puede cancelar un pedido mientras nadie lo tomó. Si ya tenía issue del equipo sin asignar, ese issue se cierra como no planeado.
+
+**Los correos:**
+- **A la persona:** cada respuesta de ronin, el prototipo, el paso al equipo, el merge y el cierre.
+- **Al equipo de ese repo** (`portal.notifyTo` en `repos.json`, o `NOTIFY_TO` si no está): el issue de un pedido que es suyo y el PR que espera aprobación.
+
+## Los pedidos en el tablero
+
+En el [Tablero](Tablero), **Pedidos del portal** (`/pedidos`) muestra todos los pedidos de los repos que ves. La página tiene dos pestañas: *Pedidos*, para cualquiera que vea el repo, y *Usuarios*, solo para administradores.
+
+- **La lista** dice en qué está cada pedido y a quién espera:
+  - **la persona**, para responder o decidir sobre el prototipo;
+  - **ronin**, para leerlo, armar el prototipo, abrir el issue o hacer el cambio;
+  - **el equipo**, para su issue o para aprobar el PR.
+
+  Se filtra por eso o por los cerrados. A la izquierda, *Pedidos en curso* lista los que siguen abiertos.
+- **La ficha de un pedido** (`/pedidos/<n>`):
+  - **Las etapas:** Pedido → Conversación → Prototipo → Aprobación → Issue → PR → Listo.
+  - **Ahora:** qué falta y quién lo tiene que hacer. Si ronin está trabajando, muestra la corrida en vivo.
+  - **Actividad:** todo en orden, con su hora: los mensajes con sus imágenes, cada corrida del agente con su duración y costo, la clasificación, la decisión, cada correo (y si salió), el issue, el PR, el merge, y también las fallas y los workers que relanza el tick.
+  - **Conversación:** lo mismo que ve la persona en el portal.
+  - **Para el equipo:** por qué es chico o grande, el resumen técnico de ronin, lo que se le pidió al prototipo y el diff de cada prototipo.
+  - **Corridas:** todas las del pedido, incluidas las del issue y el PR que salieron de él, con su transcripción.
+  - **A la derecha:** quién lo pidió, la app, cuántas preguntas y prototipos lleva, el issue y el PR, el costo total y los correos.
+- **El issue o PR que salió de un pedido** dice "del pedido P-n" en su ficha, con enlace al pedido. En *Hoy*, una corrida de un pedido abre su ficha.
+
+Los pedidos anteriores al 17 de octubre de 2026 no guardaban su historial de eventos: su actividad muestra los mensajes, la clasificación, la decisión y las corridas, pero no los correos ni las fallas.
+
+## Usuarios
+
+Nadie se registra solo. En **Pedidos del portal → Usuarios**, un administrador del tablero (`DASHBOARD_ADMINS`):
+- **invita a alguien:** nombre, correo, las aplicaciones que puede pedir y, si querés, un tope de pedidos por día distinto del general (`PORTAL_DAILY_LIMIT`, 5 por defecto);
+- **cambia sus aplicaciones,** desactiva la cuenta o le manda otro enlace para la contraseña.
+
+La persona recibe un correo con un enlace para crear su contraseña, que vence a las 24 horas. Si el correo no sale, el tablero muestra el enlace para pasárselo por otro medio.
+
+## Activarlo
+
+1. En `.env`:
+   - `PORTAL_URL`: `https://ronin-agent.redmotoshn.com`.
+   - `PORTAL_SESSION_SECRET`: `openssl rand -hex 32`, distinto del del tablero.
+   - Opcionales: `PORTAL_SESSION_DAYS` (30), `PORTAL_DAILY_LIMIT` (5) y `PORTAL_DATA_DIR` (`portal-data`).
+2. En `repos.json`, un bloque `portal` en cada repo que se ofrece:
+   ```json
+   "portal": {
+     "name": "Red Motos",
+     "notifyTo": ["equipo@ejemplo.com"],
+     "apps": { "backoffice": { "name": "Backoffice", "description": "Pedidos, catálogo e inventario" } }
+   }
+   ```
+   Las claves de `apps` son las de `ronin.app.json` del repo. El login no nombra ninguna: la persona elige entre las suyas después de entrar.
+3. nginx-proxy-manager le tiene que pasar al 3939 todas las rutas del dominio, no solo la de los webhooks.
+4. `pnpm build` y `systemctl --user restart ronin-server`.
+
+Los pedidos y las cuentas viven en `PORTAL_DATA_DIR`, fuera de git. `accounts.json` es la única copia de las cuentas: respaldalo.
+
+## Si algo no anda
+
+- **Un pedido parece trabado:** en su ficha, la tarjeta *Ahora* dice a quién espera. Si espera a ronin y lo último fue una falla, el error está ahí, y el tick lanza otro worker en su próxima vuelta.
+- **La persona dice que no le llegó un correo:** en la ficha, la actividad y la columna de la derecha muestran cada correo y si salió. Los que fallan quedan también en el log del tick.
+- **No aparece Pedidos del portal en el tablero:** solo aparece si hay pedidos en algún repo que ves, o si sos administrador.
+- **No hay pestaña Usuarios:** es solo para `DASHBOARD_ADMINS`, y con `PORTAL_URL` y `PORTAL_SESSION_SECRET` configurados.
