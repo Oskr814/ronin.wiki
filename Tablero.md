@@ -1,4 +1,4 @@
-Una página con lo que está haciendo ronin, desde la que también se le pueden pedir los comandos más usados y revisar los PRs de exploración. Se ve solo por la tailnet y pide entrar con GitHub; lo que hagas desde ahí queda en GitHub a tu nombre. El diseño completo está en `docs/DESIGN.md` §15.
+Una página con lo que está haciendo ronin, desde la que también se le pueden pedir los comandos más usados, revisar cualquier PR archivo por archivo y revisar los PRs de exploración. Se ve solo por la tailnet y pide entrar con GitHub; lo que hagas desde ahí queda en GitHub a tu nombre. El diseño completo está en `docs/DESIGN.md` §15.
 
 ## Qué muestra
 
@@ -17,6 +17,7 @@ Una página con lo que está haciendo ronin, desde la que también se le pueden 
   - Su estado: si el PR tiene conflictos, sus checks y la review.
   - Lo que hicieron los agentes: la última corrida, o la que está corriendo con sus últimos pasos en vivo.
   - Pestañas con la descripción del issue, la de su PR y los comentarios, como en GitHub.
+  - La pestaña **Archivos**, con el diff del PR, para revisarlo (ver abajo).
   - En un PR de exploración, primero la pestaña **Fichas**, para revisarlo (ver abajo).
   - El transcript completo de cada corrida, paso a paso, se abre desde ahí.
 - **A la derecha:** el motivo de un bloqueo y cómo destrabarlo, las slices con sus PRs y checks, la preview con su URL (mientras ronin prepara los datos de prueba, lo dice y la URL todavía no se abre) y los datos de la corrida (modelo, cuenta, duración, costo).
@@ -39,7 +40,28 @@ El botón **Acciones** de la ficha muestra lo que se le puede pedir a ese issue 
 
 Al terminar, el issue aparece en la lista y se abre su ficha. Con la sincronización, aparece también en Linear.
 
-El tablero escribe el comando por vos, con tu cuenta de GitHub: por ejemplo `@ronin-agent /resolve-conflicts` en el PR. Antes de enviarlo ves el comentario tal como va a quedar. Desde ahí es igual que si lo hubieras escrito en GitHub: ronin le pone 👀, lo hace y responde en el mismo issue o PR. Para lo demás (`/fix-comments`, `/spike`, pedidos en palabras) se sigue comentando en GitHub; ver [Comandos](Comandos).
+El tablero escribe el comando por vos, con tu cuenta de GitHub: por ejemplo `@ronin-agent /resolve-conflicts` en el PR. Antes de enviarlo ves el comentario tal como va a quedar. Desde ahí es igual que si lo hubieras escrito en GitHub: ronin le pone 👀, lo hace y responde en el mismo issue o PR. `/fix-comments` se pide al mandar una revisión (ver abajo). Para lo demás (`/spike`, pedidos en palabras) se sigue comentando en GitHub; ver [Comandos](Comandos).
+
+## Revisar un PR
+
+La pestaña **Archivos** de la ficha de un PR es "Files changed" en el tablero (en un issue, muestra los del PR que avanza):
+- **A la izquierda**, los archivos por carpeta, con filtro, sus +/−, las conversaciones sin resolver, lo que tenés pendiente (✎) y cuántos marcaste como vistos.
+- **A la derecha**, el diff, unificado o lado a lado, con cada conversación bajo su línea. "Mostrar más líneas" abre el código de alrededor. Los diffs muy grandes y los archivos vistos empiezan plegados.
+- `j`/`k` pasa de archivo, `v` lo marca como visto y salta al siguiente, `r` abre la revisión.
+
+Todo lo que hacés queda en GitHub a tu nombre, igual que en "Files changed":
+- **Comentar una línea:** clic en su número. Con Shift+clic en otro número elegís varias líneas. **Comentar archivo**, en el encabezado, comenta el archivo entero.
+- **Sugerir un cambio:** en el editor, **± Sugerir cambio** pone el código de esas líneas para que lo edites; en GitHub queda como sugerencia, con el botón para aplicarla.
+- **Conversaciones:** **Responder…** y **Resolver conversación** (o **Reabrir**).
+- **Visto:** es el mismo "Viewed" de GitHub. Si el archivo cambia, GitHub lo vuelve a marcar sin ver.
+
+**La revisión.** Como en GitHub, podés **Comentar ya** o **Empezar una revisión**. Una revisión empezada es la revisión pendiente de GitHub: lo que sumás queda como *Pendiente* (con editar y borrar), nadie más lo ve, y la encontrás igual en github.com o en otro dispositivo. Para mandarla, **Terminar revisión** (arriba en la ficha, en la barra de Archivos, o `r`):
+- un resumen opcional;
+- **Comentar**, **Aprobar** o **Pedir cambios**. En tu propio PR solo podés comentar, porque GitHub no deja aprobarlo ni pedirle cambios;
+- en un PR de ronin, **Que ronin los atienda ahora**: después de la revisión le comenta `@ronin-agent /fix-comments` a tu nombre. Hace falta porque ronin no lee el resumen de una revisión, y comentar solo no hace que corrija;
+- **Descartar** borra la revisión pendiente con todo lo que tenía.
+
+En un PR de exploración la revisión no aparece: se aprueba desde **Fichas**.
 
 ## Revisar un PR de exploración
 
@@ -113,6 +135,7 @@ El 8443 queda fuera del rango que la política de Tailscale les abre a usuarios 
 
 - **No carga:** revisá `tailscale serve status`, que tiene que mostrar el 8443 apuntando a `127.0.0.1:3940`, y `journalctl --user -u ronin-server`. Si al arrancar dice "tablero desactivado", ahí nombra la variable que falta.
 - **El login vuelve con error:** revisá que el callback de la OAuth App sea exactamente `<DASHBOARD_URL>/api/auth/callback`.
+- **Un comentario en una línea vuelve con "line must be part of the diff":** el PR cambió mientras lo revisabas. Esperá a que la página lea el diff nuevo (o recargá) y comentá de nuevo.
 - **"GitHub no te deja escribir en …" al comentar o aprobar:** la organización restringe las OAuth Apps. Un admin tiene que aprobar el tablero en *Settings → Third-party access* de la organización.
 - **Te pide entrar de nuevo al comentar:** GitHub ya no acepta tu token (lo revocaste, o se cambió el permiso). Entrá otra vez.
 - **"GitHub sin responder" en la barra de estado:** el tablero sigue mostrando la última lectura de GitHub, y el motivo está en el log del servidor.
