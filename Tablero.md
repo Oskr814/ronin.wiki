@@ -2,11 +2,17 @@ Una página con lo que está haciendo ronin, desde la que también se le pueden 
 
 ## Qué muestra
 
-- ***Hoy*, la pantalla de inicio:** los totales del día (corridas, cuántas terminaron bien, duración mediana, costo, errores) y una línea de las últimas 12 horas con cada corrida de agente. Al hacerle clic, se abre esa corrida.
-- **A la izquierda:**
+- ***Hoy*, la pantalla de inicio:**
+  - Los números del día (corridas, cuántas terminaron bien, duración mediana, costo), cada uno con una mini línea de la semana.
+  - *Necesitan tu atención*: los issues bloqueados con su motivo, los PRs de ronin que esperan tu review o tu merge (el que más espera primero), el PR de exploración y las previews arriba. Cada fila abre su ficha.
+  - Con Linear (ver abajo), el ciclo actual: cuántos issues están hechos, en review, bloqueados o sin empezar, un gráfico de issues en el ciclo contra hechos día por día, el desglose por proyecto y quién tiene lo que falta.
+  - Una línea de las últimas 12 horas con cada corrida de agente. Al hacerle clic, se abre esa corrida.
+- **A la izquierda, issues:**
   - *Necesitan a alguien*: los issues bloqueados.
-  - Cada repo con sus issues en curso, las slices de cada uno y lo que espera ("esperando review en #881", "aprobado, falta el merge de #401").
-  - El PR de exploración y lo que corrió en los últimos días.
+  - Cada repo con el PR de exploración fijo arriba, los issues de ronin con sus slices y los issues sobre los que ronin trabajó en los últimos días. Cada fila dice lo que espera ("esperando review en #881", "conflictos en #904", "aprobado, falta el merge de #401").
+  - Los PRs viven dentro de su issue: el de una slice, el que cierra el issue ("Closes #N") o el que lleva su número en la rama (`feat/405-…`). El PR de una persona aparece en la fila del issue ("PR #910 de abdias98").
+  - **El buscador** encuentra cualquier issue abierto del repo, de ronin o no, por título, número, `RED-n` o el número de uno de sus PRs (muestra el issue con la slice resaltada). Si escribís un número que no está en la lista, ofrece **Abrir #N**, aunque el issue esté cerrado o sea un PR sin issue.
+  - Un PR sin issue o el changelog solo aparecen mientras corren (*Corriendo ahora*) y en *Hoy*.
 - **En el centro, la ficha del issue o PR:**
   - Su estado: si el PR tiene conflictos, sus checks y la review.
   - Lo que hicieron los agentes: la última corrida, o la que está corriendo con sus últimos pasos en vivo.
@@ -25,6 +31,13 @@ El botón **Acciones** de la ficha muestra lo que se le puede pedir a ese issue 
 - Levantar, actualizar o bajar la preview (`/preview`, `/preview stop`). Podés agregar qué preparar.
 - Activar o desactivar el auto-merge (`/auto-merge`).
 - En un issue bloqueado, **Responder y destrabar**: escribís la respuesta, queda comentada a tu nombre en el issue y ronin lo vuelve a pasar a `ronin:in-progress`.
+
+**Nuevo issue:** el botón **+** de cada repo, a la izquierda, crea un issue en GitHub a tu nombre. Tiene título y descripción en markdown, con vista previa, y después de crearlo podés:
+- solo crearlo;
+- asignárselo a ronin, que lo toma como cualquier issue asignado;
+- pedirle `/spike <app>` o `/spec <app>`, con una instrucción opcional. Queda comentado a tu nombre en el issue, y el diálogo te muestra el comentario antes.
+
+Al terminar, el issue aparece en la lista y se abre su ficha. Con la sincronización, aparece también en Linear.
 
 El tablero escribe el comando por vos, con tu cuenta de GitHub: por ejemplo `@ronin-agent /resolve-conflicts` en el PR. Antes de enviarlo ves el comentario tal como va a quedar. Desde ahí es igual que si lo hubieras escrito en GitHub: ronin le pone 👀, lo hace y responde en el mismo issue o PR. Para lo demás (`/fix-comments`, `/spike`, pedidos en palabras) se sigue comentando en GitHub; ver [Comandos](Comandos).
 
@@ -51,6 +64,27 @@ Arriba, en el PR:
 - **Comentario general**: para decidir sobre varias fichas a la vez ("los de mobile se resuelven con F-0003") o lo que no querés que vuelva a proponer.
 - **Aprobar…**: muestra qué fichas abren su issue y cuáles quedan rechazadas, y te avisa si alguna quedó sin revisar. Aprueba el PR a tu nombre; ronin marca las fichas, abre un issue por cada una y mergea. No deja aprobar mientras ronin está aplicando un comentario.
 
+## Linear
+
+Si el repo sincroniza sus issues con Linear, el tablero y ronin lo aprovechan:
+- **Sin configurar nada:** cada PR de slice lleva `Part of RED-n` (o `Fixes RED-n` en la última), así Linear lo muestra en su issue y lo mueve de estado. La ficha muestra `RED-n ↗`.
+- **Con una API key del workspace** (`"linear": { "apiKeyEnv": "LINEAR_API_KEY_REDMOTOS" }` en la entrada del repo en `repos.json`, y la key en `.env`):
+  - Cada issue muestra su proyecto y su ciclo, en la lista, en la ficha y en el panel de la derecha.
+  - A la izquierda, un filtro **Ciclo N / Todos** y otro por proyecto. Con el filtro, la lista muestra todos los issues abiertos del ciclo o del proyecto, también los del equipo. El navegador recuerda los filtros.
+  - *Hoy* suma el ciclo actual (ver arriba).
+  - Si no alcanzan los lugares para agentes, ronin toma primero los issues del ciclo actual.
+
+Sin key, nada de esto aparece y el tablero funciona igual.
+
+## Quién entra y qué ve
+
+- **Administradores** (`DASHBOARD_ADMINS`): ven todos los repos.
+- **Cualquier otra persona** ve los repos de `repos.json` en los que puede gestionar issues (*triage* o más) en GitHub. El tablero se lo pregunta a GitHub con su sesión y lo vuelve a consultar cada 10 minutos: si le dan o le sacan acceso a un repo, el tablero lo sigue. Solo lectura no alcanza, porque el tablero muestra transcripts, costos y previews.
+- **Qué queda afuera:** de un repo que no ve, nada aparece en la lista, en *Hoy*, en la búsqueda, en la cola ni en el uso de las cuentas de Claude. Si lo pide por número, el tablero responde que no existe.
+- **Quién entra:** quien tenga al menos un repo que ver. `DASHBOARD_ALLOWED_USERS`, si tiene logins, limita además quién entra.
+- **Panel de la derecha:** en *Hoy*, dice con qué acceso entraste.
+- **La red:** para que otra persona llegue al tablero, también necesita acceso por Tailscale al puerto 8443 de la máquina (ver abajo).
+
 ## Activarlo
 
 El tablero lo sirve el servidor de ronin (ver [Webhooks](Webhooks)), en un listener que escucha en `127.0.0.1:3940` y que `pnpm server:setup` publica en la tailnet con `tailscale serve` en el puerto 8443. Mientras falte alguna de las variables de abajo, queda apagado y el servidor solo atiende los webhooks.
@@ -59,17 +93,18 @@ El tablero lo sirve el servidor de ronin (ver [Webhooks](Webhooks)), en un liste
 2. Completá en `.env`:
    - `DASHBOARD_GITHUB_CLIENT_ID` y `DASHBOARD_GITHUB_CLIENT_SECRET`, los de la OAuth App.
    - `DASHBOARD_SESSION_SECRET`: `openssl rand -hex 32`. Si lo cambiás, se cierran todas las sesiones.
-   - `DASHBOARD_ALLOWED_USERS`: los logins de GitHub que pueden entrar, separados por coma.
+   - `DASHBOARD_ADMINS`: los logins de GitHub que ven todo, separados por coma.
+   - `DASHBOARD_ALLOWED_USERS` (opcional): si tiene logins, solo ellos y los administradores entran. Vacío, entra quien pueda gestionar issues en algún repo. Si falta `DASHBOARD_ADMINS`, los de esta lista son los administradores, como antes.
    - `DASHBOARD_URL`: la URL de arriba, sin barra al final.
 3. `pnpm build && pnpm server:setup`.
 
 ## Entrar
 
-Abrí `DASHBOARD_URL` desde un equipo con Tailscale (desde la LAN también, por la misma URL) y entrá con GitHub. GitHub te pide aceptar el permiso `repo`: con él el tablero comenta y aprueba a tu nombre. Si lo destildás, no te deja entrar. La sesión dura 7 días (`DASHBOARD_SESSION_DAYS`) y guarda ese permiso cifrado; al salir, el tablero lo revoca en GitHub. Si alguien sale de `DASHBOARD_ALLOWED_USERS`, deja de entrar en el momento, aunque tenga la sesión abierta.
+Abrí `DASHBOARD_URL` desde un equipo con Tailscale (desde la LAN también, por la misma URL) y entrá con GitHub. GitHub te pide aceptar el permiso `repo`: con él el tablero comenta y aprueba a tu nombre. Si lo destildás, no te deja entrar. La sesión dura 7 días (`DASHBOARD_SESSION_DAYS`) y guarda ese permiso cifrado; al salir, el tablero lo revoca en GitHub. Si alguien sale de `DASHBOARD_ALLOWED_USERS`, deja de entrar en el momento, aunque tenga la sesión abierta. Si pierde en GitHub el acceso a todos los repos, deja de entrar en 10 minutos como mucho.
 
 Si en la pantalla de GitHub aparece **Request access** junto a una organización (por ejemplo `redmotos`), pedilo y que un admin lo apruebe: sin eso, el tablero no puede comentar en sus repos.
 
-El 8443 queda fuera del rango que la política de Tailscale les abre a usuarios externos (el de las previews, 20000-20999), así que solo lo ve quien tiene acceso completo a la máquina.
+El 8443 queda fuera del rango que la política de Tailscale les abre a usuarios externos (el de las previews, 20000-20999), así que solo lo ve quien tiene acceso completo a la máquina. Para sumar a alguien sin acceso completo, hay que abrirle también `tcp:8443` en la política.
 
 ## Si algo no anda
 
@@ -78,4 +113,6 @@ El 8443 queda fuera del rango que la política de Tailscale les abre a usuarios 
 - **"GitHub no te deja escribir en …" al comentar o aprobar:** la organización restringe las OAuth Apps. Un admin tiene que aprobar el tablero en *Settings → Third-party access* de la organización.
 - **Te pide entrar de nuevo al comentar:** GitHub ya no acepta tu token (lo revocaste, o se cambió el permiso). Entrá otra vez.
 - **"GitHub sin responder" en la barra de estado:** el tablero sigue mostrando la última lectura de GitHub, y el motivo está en el log del servidor.
+- **Alguien entra y no ve un repo:** en GitHub tiene que poder gestionar issues (*triage* o más) en ese repo, no solo leerlo. Si la organización restringe las OAuth Apps, hasta que un admin apruebe el tablero no ve sus repos privados.
+- **Te dice que no tenés acceso a este tablero:** no sos administrador y GitHub no te da *triage* en ningún repo de `repos.json`.
 - **No hay uso de una cuenta:** se mide en cada corrida de agente de esa cuenta. Hasta la primera, no hay dato.
