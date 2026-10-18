@@ -1,15 +1,16 @@
-Una página con lo que está haciendo ronin, desde la que también se le pueden pedir los comandos más usados, revisar cualquier PR archivo por archivo y revisar los PRs de exploración. Se ve solo por la tailnet y pide entrar con GitHub; lo que hagas desde ahí queda en GitHub a tu nombre. El diseño completo está en `docs/DESIGN.md` §15.
+Una página con lo que está haciendo ronin, desde la que también se le pueden pedir los comandos más usados, revisar cualquier PR archivo por archivo y seguir las exploraciones de cada app. Se ve solo por la tailnet y pide entrar con GitHub; lo que hagas desde ahí queda en GitHub a tu nombre. El diseño completo está en `docs/DESIGN.md` §15.
 
 ## Qué muestra
 
 - ***Hoy*, la pantalla de inicio:**
   - Los números del día (corridas, cuántas terminaron bien, duración mediana, costo), cada uno con una mini línea de la semana.
-  - *Necesitan tu atención*: los issues bloqueados con su motivo, los PRs de ronin que esperan tu review o tu merge (el que más espera primero), el PR de exploración y las previews arriba. Cada fila abre su ficha.
+  - *Necesitan tu atención*: los issues bloqueados con su motivo, los PRs de ronin que esperan tu review o tu merge (el que más espera primero), el PR de exploración y las previews arriba. Cada fila abre su ficha; la del PR de exploración, la página de su app.
   - Con Linear (ver abajo), el ciclo actual: cuántos issues están hechos, en review, bloqueados o sin empezar, un gráfico de issues en el ciclo contra hechos día por día, el desglose por proyecto y quién tiene lo que falta.
   - Una línea de las últimas 12 horas con cada corrida de agente. Al hacerle clic, se abre esa corrida.
 - **A la izquierda, issues:**
   - *Necesitan a alguien*: los issues bloqueados.
-  - Cada repo con el PR de exploración fijo arriba, los issues de ronin con sus slices y los issues sobre los que ronin trabajó en los últimos días. Cada fila dice lo que espera ("esperando review en #881", "conflictos en #904", "aprobado, falta el merge de #401").
+  - *Exploraciones*: cada app que ronin explora, con su estado (explorando, fichas por decidir, esperando a ronin o sin PR). El buscador también la encuentra por el nombre de la app o el número de su PR.
+  - Cada repo con los issues de ronin con sus slices y los issues sobre los que ronin trabajó en los últimos días. Cada fila dice lo que espera ("esperando review en #881", "conflictos en #904", "aprobado, falta el merge de #401").
   - Los PRs viven dentro de su issue: el de una slice, el que cierra el issue ("Closes #N") o el que lleva su número en la rama (`feat/405-…`). El PR de una persona aparece en la fila del issue ("PR #910 de abdias98").
   - **El buscador** encuentra cualquier issue abierto del repo, de ronin o no, por título, número, `RED-n` o el número de uno de sus PRs (muestra el issue con la slice resaltada). Si escribís un número que no está en la lista, ofrece **Abrir #N**, aunque el issue esté cerrado o sea un PR sin issue.
   - Un PR sin issue o el changelog solo aparecen mientras corren (*Corriendo ahora*) y en *Hoy*.
@@ -18,7 +19,7 @@ Una página con lo que está haciendo ronin, desde la que también se le pueden 
   - Lo que hicieron los agentes: la última corrida, o la que está corriendo con sus últimos pasos en vivo.
   - Pestañas con la descripción del issue, la de su PR y los comentarios, como en GitHub.
   - La pestaña **Archivos**, con el diff del PR, para revisarlo (ver abajo).
-  - En un PR de exploración, primero la pestaña **Fichas**, para revisarlo (ver abajo).
+  - El PR de exploración se abre como la página de su app, con las pestañas **Fichas**, **Corridas** e **Inventario** (ver abajo).
   - El transcript completo de cada corrida, paso a paso, se abre desde ahí.
 - **A la derecha:** el motivo de un bloqueo y cómo destrabarlo, las slices con sus PRs y checks, la preview con su URL (mientras ronin prepara los datos de prueba, lo dice y la URL todavía no se abre) y los datos de la corrida (modelo, cuenta, duración, costo).
 - **Abajo:** el uso de cada cuenta de Claude (ventana de 5 horas y semanal), los agentes corriendo, la cola, las previews y el último tick.
@@ -65,9 +66,34 @@ Todo lo que hacés queda en GitHub a tu nombre, igual que en "Files changed":
 
 En un PR de exploración la revisión no aparece: se aprueba desde **Fichas**.
 
-## Revisar un PR de exploración
+## Exploraciones
 
-En la ficha de un PR de exploración, la pestaña **Fichas** muestra las propuestas que trae, sin pasar por "Files changed":
+El botón **Exploraciones**, arriba a la izquierda, abre la lista de las apps que ronin explora (las de `explore` en `repos.json`). El número al lado son las fichas que esperan que alguien decida. Cada app muestra:
+- su estado: explorando ahora (y qué función), fichas por decidir, esperando a ronin o sin PR;
+- el PR de exploración de su repo y cuántas fichas trae;
+- cuándo fue la última corrida y cuándo toca la próxima de la noche.
+
+Al abrir una app se ve su página. Si tiene un PR de exploración abierto, es la página de ese PR con el nombre de la app arriba, y desde ahí se revisan sus fichas (ver abajo). Si no, la página lo explica y pasa sola al PR cuando ronin lo abre. Hay un solo PR de exploración por repo: las corridas se van sumando a él hasta que lo aprobás.
+
+- **Corridas:** cada corrida de la app:
+  - quién la lanzó (de noche, con `/explore` en un issue, o a pedido de alguien desde el tablero) y cómo terminó;
+  - cuánto duró y cuánto costó;
+  - las funciones que exploró, con su ángulo (*charter*) y si fue en desktop o en mobile;
+  - las fichas que propuso, cuántas descartó y la semilla, para poder repetirla;
+  - el transcript de cada agente, que se abre ahí mismo.
+
+  Las corridas de antes del 18 de octubre de 2026 aparecen como "sin registro", con menos datos.
+- **Inventario:** las funciones que ronin encontró en la app, con su prioridad (alta, excluida o retirada), cuándo se exploró cada una por última vez y qué ángulos ya se le aplicaron. Arriba dice cuántas se exploraron al menos una vez. Se edita en el repo (`docs/exploration/<app>/inventory.yml`).
+- **Explorar ahora:** lanza una corrida sin esperar a la noche. Elegís:
+  - cuántas funciones explorar (de 1 a 10);
+  - un tope de tiempo (1, 2 o 4 horas, o ninguno);
+  - **Cuenta como la de esta noche**, marcada por defecto: esa noche ya no corre otra de esa app, porque el límite semanal de Claude es el mismo que usa el trabajo de día. Desmarcada, esa noche corre otra igual.
+
+  Qué funciones y con qué ángulo las sigue eligiendo ronin, igual que de noche. La app dice "arrancando…" hasta que ronin la levanta, y la corrida queda en **Corridas** a tu nombre. Hay una exploración por repo a la vez: mientras corre una, el botón queda deshabilitado y dice por qué. `/explore` en un issue sigue funcionando ([Comandos](Comandos)).
+
+### Revisar las fichas
+
+En la página de una app con PR abierto, la pestaña **Fichas** muestra las propuestas que trae, sin pasar por "Files changed":
 - **A la izquierda**, la lista agrupada: por decidir, esperando a ronin, respondidas por ronin, listas para aprobar, aprobadas y rechazadas, con filtros por tipo y viewport y cuántas llevás revisadas.
 - **A la derecha**, la ficha: qué pasa y qué se esperaba, el antes y el después lado a lado (con un clic se ven en grande, y si ronin rehízo el después podés ver el anterior), la propuesta, los pasos, la evidencia, el cambio borrador y su conversación.
 - `j`/`k` pasa de ficha. La ficha abierta queda en la URL, para compartirla.
