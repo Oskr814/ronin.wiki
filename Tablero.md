@@ -17,7 +17,7 @@ Una página con lo que está haciendo ronin, desde la que también se le pueden 
 - **En el centro, la ficha del issue o PR:**
   - Su estado: si el PR tiene conflictos, sus checks y la review.
   - Lo que hicieron los agentes: la última corrida, o la que está corriendo con sus últimos pasos en vivo.
-  - Pestañas con la descripción del issue, la de su PR y los comentarios, como en GitHub.
+  - Pestañas con la descripción del issue, la de su PR y los comentarios, como en GitHub. La del PR dice además dónde está: abierto, draft, mergeado o cerrado; si está aprobado y por quién (o quién pidió cambios); si tiene auto-merge (`ronin:auto-merge`); sus checks y si tiene conflictos.
   - La pestaña **Archivos**, con el diff del PR, para revisarlo (ver abajo).
   - El PR de exploración se abre como la página de su app, con las pestañas **Fichas**, **Corridas** e **Inventario** (ver abajo).
   - El transcript completo de cada corrida, paso a paso, se abre desde ahí.
