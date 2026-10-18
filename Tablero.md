@@ -58,11 +58,13 @@ Todo lo que hacés queda en GitHub a tu nombre, igual que en "Files changed":
 - **Conversaciones:** **Responder…** y **Resolver conversación** (o **Reabrir**).
 - **Visto:** es el mismo "Viewed" de GitHub. Si el archivo cambia, GitHub lo vuelve a marcar sin ver.
 
-**La revisión.** Como en GitHub, podés **Comentar ya** o **Empezar una revisión**. Una revisión empezada es la revisión pendiente de GitHub: lo que sumás queda como *Pendiente* (con editar y borrar), nadie más lo ve, y la encontrás igual en github.com o en otro dispositivo. Para mandarla, **Terminar revisión** (arriba en la ficha, en la barra de Archivos, o `r`):
+**La revisión.** Como en GitHub, podés **Comentar ya** o **Empezar una revisión**. Una revisión empezada es la revisión pendiente de GitHub: lo que sumás queda como *Pendiente* (con editar y borrar), nadie más lo ve, y la encontrás igual en github.com o en otro dispositivo. Para mandarla, **Terminar revisión ▾** (arriba en la ficha, en la barra de Archivos, o `r`), que se despliega debajo del botón:
 - un resumen opcional;
 - **Comentar**, **Aprobar** o **Pedir cambios**. En tu propio PR solo podés comentar, porque GitHub no deja aprobarlo ni pedirle cambios;
 - en un PR de ronin, **Que ronin los atienda ahora**: después de la revisión le comenta `@ronin-agent /fix-comments` a tu nombre. Hace falta porque ronin no lee el resumen de una revisión, y comentar solo no hace que corrija;
 - **Descartar** borra la revisión pendiente con todo lo que tenía.
+
+Al aprobar o pedir cambios, el PR lo muestra enseguida (*aprobado*, *cambios pedidos*) en la ficha, la lista, Hoy y el pedido, sin esperar a la próxima lectura de GitHub.
 
 En un PR de exploración la revisión no aparece: se aprueba desde **Fichas**.
 
@@ -116,7 +118,7 @@ Arriba, en el PR:
 
 ## Despliegues
 
-Solo para administradores. El botón **Despliegues**, arriba a la izquierda, abre una página para publicar los releases de cada repo desde el tablero. Un despliegue es un release de GitHub: ronin sube el tag que escribas y crea el release, y el workflow del repo hace el resto (construir, desplegar). Mientras corre el workflow de un release, el botón dice *en curso*.
+Solo para administradores. El botón **Despliegues**, arriba a la izquierda, abre una página para publicar los releases de cada repo desde el tablero. Un despliegue es un release de GitHub: ronin sube el tag que escribas y crea el release, y el workflow del repo hace el resto (construir, desplegar). Mientras corre el workflow de un release, el botón dice *en curso*. Cada administrador ve solo los repos a los que tiene acceso, y solo en esos puede publicar.
 
 Cada repo con `deploy` en `repos.json` tiene su tarjeta:
 - **Lo mergeado sin desplegar,** un cambio por PR, con las apps que toca y "del pedido P-n" si salió del portal. Donde el repo lo permite, cada PR tiene **Desplegar solo este**.
@@ -130,6 +132,8 @@ Cada repo con `deploy` en `repos.json` tiene su tarjeta:
 - **Publicar** se habilita cuando ronin terminó de revisarlo y no hay problemas. Publica exactamente lo que viste: si mientras tanto se mergeó algo o salió otro release, te lo vuelve a mostrar para revisarlo.
 
 **Cuando el workflow termina bien,** cada pedido del portal que entró en el release lo anota en su actividad, y su persona recibe "Ya está en la aplicación". Un pre-release solo se anota, sin correo.
+
+**Si el workflow falla,** podés volver a correrlo desde GitHub (*Re-run jobs*) durante los 30 días en que GitHub lo permite. ronin lo sigue mirando: el release vuelve a *en curso* y, si termina bien, queda *desplegado* y avisa a sus pedidos como cualquier otro.
 
 **Para activarlo:**
 1. En `repos.json`, un bloque `deploy` en cada repo que se despliega desde ronin:
@@ -199,6 +203,7 @@ El 8443 queda fuera del rango que la política de Tailscale les abre a usuarios 
 - **Alguien entra y no ve un repo:** en GitHub tiene que poder gestionar issues (*triage* o más) en ese repo, no solo leerlo. Si la organización restringe las OAuth Apps, hasta que un admin apruebe el tablero no ve sus repos privados.
 - **Te dice que no tenés acceso a este tablero:** no sos administrador y GitHub no te da *triage* en ningún repo de `repos.json`.
 - **Un release quedó *en curso* mucho tiempo:** ronin espera hasta 2 horas a que aparezca un run del workflow con ese tag; si no aparece, lo marca *sin workflow* (el repo no despliega con ese tag). Si el webhook no tiene `workflow_run`, el estado se actualiza recién con el tick.
+- **Un release dice *falló*, pero lo volviste a correr en GitHub y terminó bien:** se actualiza con el webhook `workflow_run` del re-run, o con el tick. Pasados 30 días del fallo ronin deja de mirarlo.
 - **"Se subió el tag, pero no se pudo crear el release":** el tag ya está en GitHub, y un workflow que corre con tags puede estar desplegando. Creá el release a mano en GitHub sobre ese tag, o borrá el tag si no querías desplegar.
 - **No aparece *Despliegues*:** solo la ven los administradores, y solo si algún repo tiene `deploy` en `repos.json`.
 - **No hay uso de una cuenta:** se mide en cada corrida de agente de esa cuenta. Hasta la primera, no hay dato.
