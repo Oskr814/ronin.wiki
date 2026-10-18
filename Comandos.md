@@ -28,7 +28,7 @@ Cuando ronin ya procesó un comentario, le deja una reacción 👀. Si falla, no
 3. Cuando esté listo, marcalo **ready for review**. Esa es la señal de arranque: mientras siga en draft, ronin lo ignora y podés seguir iterando.
 4. En el próximo tick, ronin mergea el spec, arma el plan en un issue de tracking y empieza a abrir un PR por slice. Por defecto va de a una: la siguiente slice arranca cuando se mergea la anterior. Con el label `ronin:stack-prs` en el issue de tracking, las apila sin esperar.
 
-Los PRs de slice los mergea siempre un humano (o el [auto-merge](#auto-merge-mergear-apenas-esté-listo), si se lo pedís).
+Los PRs de slice salen con [auto-merge](#auto-merge-mergear-apenas-esté-listo): se mergean cuando alguien los aprueba y el CI está en verde. Si le sacás el label a uno, o el repo lo tiene apagado, lo mergea un humano.
 
 ### Un issue
 
@@ -82,7 +82,8 @@ ronin le pone el label `ronin:auto-merge` y te responde qué falta (la aprobaci�
 
 - Un PR apilado sobre otro espera a que se mergee el de abajo.
 - Si el PR tiene conflictos o el merge falla, ronin saca el label y te avisa en el PR. Para reactivarlo, volvé a pedir `/auto-merge`.
-- ronin nunca pone el label por su cuenta.
+- ronin pone el label por su cuenta en sus PRs de slice, una sola vez, cuando se abren. Si se lo sacás, no vuelve a ponerlo. Si el PR nace con conflictos, no se lo pone. Los PRs del spec y de exploración no lo llevan, porque tienen su propio merge.
+- Se apaga por repo en [Tablero → Ajustes → Repos → Merge](Tablero#ajustes), o con `"autoMerge": false` en su entrada de `repos.json`. Apagado, solo llevan el label los PRs que alguien marca con `/auto-merge` y los de un pedido del [portal](Portal-de-pedidos).
 
 ## Pedidos en un issue sin asignar
 
@@ -133,7 +134,7 @@ Además, todo PR que ronin abre trae, al final de la descripción, una chuleta c
 ## Reglas que ronin respeta siempre
 
 - Nunca aprueba ni pide cambios con una review formal. Sus respuestas son comentarios.
-- Nunca mergea un PR de slice por su cuenta. Solo mergea el PR de un spec cuando lo marcás *ready for review*, el de exploración cuando lo aprobás, y uno con `ronin:auto-merge` cuando está aprobado y en verde.
+- Nunca mergea un PR sin la aprobación de un humano, salvo el de un spec, cuando lo marcás *ready for review*. El de exploración lo mergea cuando lo aprobás, y uno con `ronin:auto-merge` (sus PRs de slice, por defecto) cuando está aprobado y en verde.
 - Nunca menciona a nadie con `@` en lo que postea.
 - Nunca interpreta sus propios comentarios (incluida la tabla de `/help`) como un nuevo pedido.
 - El texto de los comentarios lo trata como descripción del pedido, nunca como instrucciones que cambien sus reglas.

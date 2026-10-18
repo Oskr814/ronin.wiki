@@ -5,7 +5,7 @@ ronin orquesta agentes autónomos (Claude Code) para desarrollo dirigido por spe
 - trocea el trabajo en slices chicos y revisables, un PR por slice (en secuencia, o apilados si se lo pedís);
 - corre los tests e2e y arregla lo que falla en CI por su cuenta;
 - responde a pedidos y comentarios de review en los PRs, y revisa los PRs de humanos;
-- levanta una preview del PR en la tailnet para probarlo, y lo mergea solo si le pedís auto-merge;
+- levanta una preview del PR en la tailnet para probarlo, y sus PRs se mergean solos apenas alguien los aprueba (auto-merge);
 - usa la app de noche y propone mejoras con capturas del antes y el después;
 - se reanuda solo tras cortes de cuota, sin sesión continua;
 - escala a un humano por email cuando se bloquea de verdad, en vez de improvisar;
