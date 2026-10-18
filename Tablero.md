@@ -11,7 +11,7 @@ Una página con lo que está haciendo ronin, desde la que también se le pueden 
   - *Necesitan a alguien*: los issues bloqueados.
   - *Exploraciones*: cada app que ronin explora, con su estado (explorando, fichas por decidir, esperando a ronin o sin PR). El buscador también la encuentra por el nombre de la app o el número de su PR.
   - Cada repo con los issues de ronin con sus slices y los issues sobre los que ronin trabajó en los últimos días. Cada fila dice lo que espera ("esperando review en #881", "conflictos en #904", "aprobado, falta el merge de #401").
-  - Los PRs viven dentro de su issue: el de una slice, el que cierra el issue ("Closes #N") o el que lleva su número en la rama (`feat/405-…`). El PR de una persona aparece en la fila del issue ("PR #910 de abdias98").
+  - Los PRs viven dentro de su issue: el de una slice, el que cierra el issue ("Closes #N") o el que lleva su número en la rama (`feat/405-…`). El PR de una persona aparece en la fila del issue ("PR #910 de dev-ejemplo").
   - **El buscador** encuentra cualquier issue abierto del repo, de ronin o no, por título, número, `RED-n` o el número de uno de sus PRs (muestra el issue con la slice resaltada). Si escribís un número que no está en la lista, ofrece **Abrir #N**, aunque el issue esté cerrado o sea un PR sin issue.
   - Un PR sin issue o el changelog solo aparecen mientras corren (*Corriendo ahora*) y en *Hoy*.
 - **En el centro, la ficha del issue o PR:**
