@@ -1,4 +1,4 @@
-Una página con lo que está haciendo ronin, desde la que también se le pueden pedir los comandos más usados, revisar cualquier PR archivo por archivo y seguir las exploraciones de cada app. Se ve solo por la tailnet y pide entrar con GitHub; lo que hagas desde ahí queda en GitHub a tu nombre. El diseño completo está en `docs/DESIGN.md` §15.
+Una página con lo que está haciendo ronin, desde la que también se le pueden pedir los comandos más usados, revisar cualquier PR archivo por archivo, seguir las exploraciones de cada app y, los administradores, desplegar. Se ve solo por la tailnet y pide entrar con GitHub; lo que hagas desde ahí queda en GitHub a tu nombre. El diseño completo está en `docs/DESIGN.md` §15.
 
 ## Qué muestra
 
@@ -26,7 +26,7 @@ Una página con lo que está haciendo ronin, desde la que también se le pueden 
 
 Se actualiza sola, sin recargar la página.
 
-**Pedidos del portal:** lo que la gente pide desde el portal de pedidos tiene su propia página en el tablero (`/pedidos`), con la actividad de cada pedido, y la pestaña *Usuarios*, solo para administradores, para administrar quién entra. Ver [Portal de pedidos](Portal-de-pedidos).
+**Pedidos del portal:** lo que la gente pide desde el portal de pedidos tiene su propia página en el tablero (`/pedidos`), que abre con los pendientes, con la actividad de cada pedido y su issue y su PR, y la pestaña *Usuarios*, solo para administradores, para administrar quién entra. Ver [Portal de pedidos](Portal-de-pedidos).
 
 ## Pedirle algo a ronin
 
@@ -114,6 +114,35 @@ Arriba, en el PR:
 - **Comentario general**: para decidir sobre varias fichas a la vez ("los de mobile se resuelven con F-0003") o lo que no querés que vuelva a proponer.
 - **Aprobar…**: muestra qué fichas abren su issue y cuáles quedan rechazadas, y te avisa si alguna quedó sin revisar. Aprueba el PR a tu nombre; ronin marca las fichas, abre un issue por cada una y mergea. No deja aprobar mientras ronin está aplicando un comentario.
 
+## Despliegues
+
+Solo para administradores. El botón **Despliegues**, arriba a la izquierda, abre una página para publicar los releases de cada repo desde el tablero. Un despliegue es un release de GitHub: ronin sube el tag que escribas y crea el release, y el workflow del repo hace el resto (construir, desplegar). Mientras corre el workflow de un release, el botón dice *en curso*.
+
+Cada repo con `deploy` en `repos.json` tiene su tarjeta:
+- **Lo mergeado sin desplegar,** un cambio por PR, con las apps que toca y "del pedido P-n" si salió del portal. Donde el repo lo permite, cada PR tiene **Desplegar solo este**.
+- **Los últimos releases,** con *Latest*, *Pre-release* o *Solo elegidos*, cuándo se publicaron y quién los publicó. Los que publicó ronin muestran además el estado de su workflow (en curso, desplegado, falló), con un enlace a cada run, y qué pedidos llevaron. Los publicados a mano en GitHub dicen *publicado en GitHub*.
+
+**Nuevo despliegue** abre un diálogo como *Draft a new release* de GitHub:
+- **Tag:** lo escribís vos, con el último release a la vista (y el último pre-release, si el repo los usa). Avisa si ya existe o no es válido.
+- **Pre-release:** solo en los repos que los usan (por ejemplo, para QA). Lo compara con el último pre-release.
+- **Qué entra:** *Todo lo de la rama* o, donde el repo lo permite, **Solo lo que elijas**, con una casilla por PR. Con *Solo lo que elijas*, ronin aplica esos PRs sobre el último release y prueba que entren limpio antes de dejarte publicar. Si uno choca, dice en qué archivos y qué otro PR tenés que elegir también.
+- **Título y notas:** **Generar notas** pone la lista de lo que entra. Si las dejás vacías, ronin pone esa lista.
+- **Publicar** se habilita cuando ronin terminó de revisarlo y no hay problemas. Publica exactamente lo que viste: si mientras tanto se mergeó algo o salió otro release, te lo vuelve a mostrar para revisarlo.
+
+**Cuando el workflow termina bien,** cada pedido del portal que entró en el release lo anota en su actividad, y su persona recibe "Ya está en la aplicación". Un pre-release solo se anota, sin correo.
+
+**Para activarlo:**
+1. En `repos.json`, un bloque `deploy` en cada repo que se despliega desde ronin:
+   ```json
+   "deploy": { "prerelease": true, "selective": true }
+   ```
+   - `prerelease`: el repo despliega pre-releases (QA).
+   - `selective`: un release puede llevar solo algunos PRs. Solo si el workflow del repo despliega el commit al que apunta el tag aunque no esté en la rama. Si el workflow solo acepta commits de la rama, dejalo afuera.
+2. `DEPLOYS_DATA_DIR` en `.env` (opcional, `deploys-data` por defecto): guarda qué llevó cada release y es la única copia. Respaldalo.
+3. Que los webhooks reciban `workflow_run` (ver [Webhooks](Webhooks)). Sin eso, ronin sigue el workflow igual, pero con el tick, cada 30 minutos.
+
+El diseño completo está en `docs/DESIGN.md` §18.
+
 ## Linear
 
 Si el repo sincroniza sus issues con Linear, el tablero y ronin lo aprovechan:
@@ -131,7 +160,7 @@ Sin key, nada de esto aparece y el tablero funciona igual.
 
 ## Quién entra y qué ve
 
-- **Administradores** (`DASHBOARD_ADMINS`): ven todos los repos.
+- **Administradores** (`DASHBOARD_ADMINS`): ven todos los repos, administran las cuentas del portal de pedidos y despliegan.
 - **Cualquier otra persona** ve los repos de `repos.json` en los que puede gestionar issues (*triage* o más) en GitHub. El tablero se lo pregunta a GitHub con su sesión y lo vuelve a consultar cada 10 minutos: si le dan o le sacan acceso a un repo, el tablero lo sigue. Solo lectura no alcanza, porque el tablero muestra transcripts, costos y previews.
 - **Qué queda afuera:** de un repo que no ve, nada aparece en la lista, en *Hoy*, en la búsqueda, en la cola ni en el uso de las cuentas de Claude. Si lo pide por número, el tablero responde que no existe.
 - **Quién entra:** quien tenga al menos un repo que ver. `DASHBOARD_ALLOWED_USERS`, si tiene logins, limita además quién entra.
@@ -169,4 +198,7 @@ El 8443 queda fuera del rango que la política de Tailscale les abre a usuarios 
 - **"GitHub sin responder" en la barra de estado:** el tablero sigue mostrando la última lectura de GitHub, y el motivo está en el log del servidor.
 - **Alguien entra y no ve un repo:** en GitHub tiene que poder gestionar issues (*triage* o más) en ese repo, no solo leerlo. Si la organización restringe las OAuth Apps, hasta que un admin apruebe el tablero no ve sus repos privados.
 - **Te dice que no tenés acceso a este tablero:** no sos administrador y GitHub no te da *triage* en ningún repo de `repos.json`.
+- **Un release quedó *en curso* mucho tiempo:** ronin espera hasta 2 horas a que aparezca un run del workflow con ese tag; si no aparece, lo marca *sin workflow* (el repo no despliega con ese tag). Si el webhook no tiene `workflow_run`, el estado se actualiza recién con el tick.
+- **"Se subió el tag, pero no se pudo crear el release":** el tag ya está en GitHub, y un workflow que corre con tags puede estar desplegando. Creá el release a mano en GitHub sobre ese tag, o borrá el tag si no querías desplegar.
+- **No aparece *Despliegues*:** solo la ven los administradores, y solo si algún repo tiene `deploy` en `repos.json`.
 - **No hay uso de una cuenta:** se mide en cada corrida de agente de esa cuenta. Hasta la primera, no hay dato.

@@ -18,7 +18,7 @@ El listener público atiende solo `POST /api/webhooks/github` (y `/webhook`, la 
    - Para sacarlo: `pnpm server:remove`.
    - Logs: `journalctl --user -u ronin-server -f`.
 4. Exponé el puerto con tu proxy o túnel bajo una URL HTTPS, por ejemplo `https://ronin.tudominio.com`.
-5. `pnpm init-webhooks https://ronin.tudominio.com/api/webhooks/github` registra el webhook en cada repo de `repos.json`, con los eventos `issues`, `pull_request`, `issue_comment`, `pull_request_review_comment`, `pull_request_review`, `check_suite` y `release`.
+5. `pnpm init-webhooks https://ronin.tudominio.com/api/webhooks/github` registra el webhook en cada repo de `repos.json`, con los eventos `issues`, `pull_request`, `issue_comment`, `pull_request_review_comment`, `pull_request_review`, `check_suite`, `release` y `workflow_run` (el final del workflow de un release que publicó ronin, ver [Tablero → Despliegues](Tablero#despliegues)). Correrlo de nuevo actualiza los eventos del webhook que ya existe, sin duplicarlo.
    - Es idempotente. Si el repo ya tiene el hook de ronin, en la URL nueva o en la vieja del mismo dominio (`/webhook`), le actualiza la URL en vez de crear otro, que entregaría todo dos veces.
    - Si una versión de ronin suma un evento, volvé a correrlo.
 

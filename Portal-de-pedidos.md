@@ -5,13 +5,13 @@ Un portal público, `https://ronin-agent.redmotoshn.com`, para que la gente que 
 1. **La persona entra** con correo y contraseña, elige la aplicación y le cuenta a ronin qué necesita, con texto y capturas.
 2. **ronin lo lee y revisa el código.** Puede preguntarle algo (hasta 3 veces), responderle si no hay nada que cambiar, o decidir si es un ajuste chico o algo para el equipo. Ante la duda, lo pasa al equipo.
 3. **Si es chico, le muestra un prototipo:** capturas del antes y el después, hechas con la app levantada y un cambio borrador. La persona lo aprueba, pide un ajuste (hasta 3 prototipos en total) o elige *No me sirve*.
-4. **Aprobado:** ronin abre un issue asignado a sí mismo, con label `ronin:portal`, hace el cambio en un PR y le pone `ronin:auto-merge`. El PR **se mergea cuando un dev lo aprueba** y el CI está verde. La persona recibe "listo, sale en la próxima actualización".
+4. **Aprobado:** ronin abre un issue asignado a sí mismo, con label `ronin:portal`, hace el cambio en un PR y le pone `ronin:auto-merge`. El PR **se mergea cuando un dev lo aprueba** y el CI está verde. La persona recibe "listo, sale en la próxima actualización" y, cuando el release que lo lleva termina de desplegarse (ver [Tablero → Despliegues](Tablero#despliegues)), "ya está en la aplicación".
 5. **Si es grande, o la persona no aprueba el prototipo:** ronin abre un issue para el equipo, sin asignar. Cuando se cierra, la persona recibe un correo: resuelto si se cerró como completado, o que no se hará por ahora si se cerró como no planeado.
 
 **Cancelar:** la persona puede cancelar un pedido mientras nadie lo tomó. Si ya tenía issue del equipo sin asignar, ese issue se cierra como no planeado.
 
 **Los correos:**
-- **A la persona:** cada respuesta de ronin, el prototipo, el paso al equipo, el merge y el cierre.
+- **A la persona:** cada respuesta de ronin, el prototipo, el paso al equipo, el merge, el despliegue ("ya está en la aplicación") y el cierre.
 - **Al equipo de ese repo** (`portal.notifyTo` en `repos.json`, o `NOTIFY_TO` si no está): el issue de un pedido que es suyo y el PR que espera aprobación.
 
 ## Los pedidos en el tablero
@@ -23,13 +23,14 @@ En el [Tablero](Tablero), **Pedidos del portal** (`/pedidos`) muestra todos los 
   - **ronin**, para leerlo, armar el prototipo, abrir el issue o hacer el cambio;
   - **el equipo**, para su issue o para aprobar el PR.
 
-  Se filtra por eso o por los cerrados. A la izquierda, *Pedidos en curso* lista los que siguen abiertos.
+  Abre en **Pendientes**, los que siguen abiertos. Los filtros: *Pendientes* | *Esperan a la persona* · *ronin trabajando* · *Esperan al equipo* | *Cerrados* · *Todos*; los pedidos viejos están en los dos últimos. La lista va de 25 en 25, con los números de página abajo. A la izquierda, *Pedidos en curso* lista los que siguen abiertos.
 - **La ficha de un pedido** (`/pedidos/<n>`):
   - **Las etapas:** Pedido → Conversación → Prototipo → Aprobación → Issue → PR → Listo.
   - **Ahora:** qué falta y quién lo tiene que hacer. Si ronin está trabajando, muestra la corrida en vivo.
-  - **Actividad:** todo en orden, con su hora: los mensajes con sus imágenes, cada corrida del agente con su duración y costo, la clasificación, la decisión, cada correo (y si salió), el issue, el PR, el merge, y también las fallas y los workers que relanza el tick.
+  - **Actividad:** todo en orden, con su hora: los mensajes con sus imágenes, cada corrida del agente con su duración y costo, la clasificación, la decisión, cada correo (y si salió), el issue, el PR, el merge, el release que lo llevó (publicado, desplegado o fallado), y también las fallas y los workers que relanza el tick. Cuando su release terminó de desplegarse, el encabezado dice *en la app desde <tag>*.
   - **Conversación:** lo mismo que ve la persona en el portal.
   - **Para el equipo:** por qué es chico o grande, el resumen técnico de ronin, lo que se le pidió al prototipo y el diff de cada prototipo.
+  - **Issue y PR** (*Issue* mientras no hay PR): el issue que salió del pedido y su PR, como en su ficha: estado, labels, checks, review, slices, la descripción y la conversación, con un selector para pasar de uno al otro. **Revisar el PR** abre su ficha en *Archivos*; para comentar o pedirle algo a ronin, **Abrir la ficha**.
   - **Corridas:** todas las del pedido, incluidas las del issue y el PR que salieron de él, con su transcripción.
   - **A la derecha:** quién lo pidió, la app, cuántas preguntas y prototipos lleva, el issue y el PR, el costo total y los correos.
 - **El issue o PR que salió de un pedido** dice "del pedido P-n" en su ficha, con enlace al pedido. En *Hoy*, una corrida de un pedido abre su ficha.
