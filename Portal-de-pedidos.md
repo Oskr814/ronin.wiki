@@ -12,7 +12,7 @@ Un portal público, `https://ronin-agent.redmotoshn.com`, para que la gente que 
 
 **Los correos:**
 - **A la persona:** cada respuesta de ronin, el prototipo, el paso al equipo, el merge, el despliegue ("ya está en la aplicación") y el cierre.
-- **Al equipo de ese repo** (`portal.notifyTo` en `repos.json`, o `NOTIFY_TO` si no está): el issue de un pedido que es suyo y el PR que espera aprobación.
+- **Al equipo de ese repo:** el issue de un pedido que es suyo y el PR que espera aprobación. Le llega a quien eligió esos avisos del repo en [Tablero → Ajustes → Notificaciones](Tablero#ajustes); mientras nadie elige, a `portal.notifyTo` de `repos.json`, y si no hay nadie, a `NOTIFY_TO`.
 
 ## Los pedidos en el tablero
 
@@ -39,7 +39,7 @@ Los pedidos anteriores al 17 de octubre de 2026 no guardaban su historial de eve
 
 ## Usuarios
 
-Nadie se registra solo. En **Pedidos del portal → Usuarios**, un administrador del tablero (`DASHBOARD_ADMINS`):
+Nadie se registra solo. En **[Ajustes → Usuarios](Tablero#ajustes)** del tablero (filtro *Portal*; son las personas con el rol *Usuario*), un administrador:
 - **invita a alguien:** nombre, correo, las aplicaciones que puede pedir y, si querés, un tope de pedidos por día distinto del general (`PORTAL_DAILY_LIMIT`, 5 por defecto);
 - **cambia sus aplicaciones,** desactiva la cuenta o le manda otro enlace para la contraseña.
 
@@ -55,11 +55,10 @@ La persona recibe un correo con un enlace para crear su contraseña, que vence a
    ```json
    "portal": {
      "name": "Red Motos",
-     "notifyTo": ["equipo@ejemplo.com"],
      "apps": { "backoffice": { "name": "Backoffice", "description": "Pedidos, catálogo e inventario" } }
    }
    ```
-   Las claves de `apps` son las de `ronin.app.json` del repo. El login no nombra ninguna: la persona elige entre las suyas después de entrar.
+   Las claves de `apps` son las de `ronin.app.json` del repo. El nombre y las apps también se cambian desde [Ajustes → Repos](Tablero#ajustes). Quién del equipo recibe los correos lo elige cada uno en Ajustes → Notificaciones; `notifyTo` (una lista de correos) queda como respaldo para quien todavía no eligió. El login no nombra ninguna: la persona elige entre las suyas después de entrar.
 3. nginx-proxy-manager le tiene que pasar al 3939 todas las rutas del dominio, no solo la de los webhooks.
 4. `pnpm build` y `systemctl --user restart ronin-server`.
 
@@ -70,4 +69,4 @@ Los pedidos y las cuentas viven en `PORTAL_DATA_DIR`, fuera de git. `accounts.js
 - **Un pedido parece trabado:** en su ficha, la tarjeta *Ahora* dice a quién espera. Si espera a ronin y lo último fue una falla, el error está ahí, y el tick lanza otro worker en su próxima vuelta.
 - **La persona dice que no le llegó un correo:** en la ficha, la actividad y la columna de la derecha muestran cada correo y si salió. Los que fallan quedan también en el log del tick.
 - **No aparece Pedidos del portal en el tablero:** solo aparece si hay pedidos en algún repo que ves, o si sos administrador.
-- **No hay pestaña Usuarios:** es solo para `DASHBOARD_ADMINS`, y con `PORTAL_URL` y `PORTAL_SESSION_SECRET` configurados.
+- **No aparecen las cuentas del portal en Ajustes → Usuarios:** son solo para administradores, y con `PORTAL_URL` y `PORTAL_SESSION_SECRET` configurados.

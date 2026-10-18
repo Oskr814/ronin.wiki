@@ -8,7 +8,7 @@
 - **Stack sin retarget:** el PR del fondo del stack sigue apuntando a una rama que no es la raíz.
 - **Errores repetidos:** procesar el issue falla varias veces seguidas con un error inesperado.
 - **Plan vacío o slices huérfanas:** el plan no dejó ninguna slice, o quedan slices sin mergear pero ningún PR abierto.
-- **Falta información:** a un issue asignado le falta contexto para actuar sin adivinar. ronin deja las preguntas en el issue y, si está habilitado, abre una conversación de Remote Control para contestarlas más rápido.
+- **Falta información:** a un issue asignado le falta contexto para actuar sin adivinar. ronin deja las preguntas en el issue y avisa por email; se responden comentando ahí. Con un `/spec` pasa lo mismo, y una vez respondido se vuelve a pedir.
 
 ## Cuándo NO se bloquea
 
@@ -21,7 +21,7 @@
 ## Qué ves cuando se bloquea
 
 - El issue de tracking recibe la label `ronin:blocked`.
-- Un email con el link al issue y al PR afectado, el motivo en una oración y, cuando lo hay, el detalle relevante (por ejemplo, cuántos intentos lleva contra qué límite).
+- Un email a quien eligió *Bloqueos* de ese repo en [Tablero → Ajustes → Notificaciones](Tablero#ajustes) (o a `NOTIFY_TO`, si nadie), con el link al issue y al PR afectado, el motivo en una oración y, cuando lo hay, el detalle relevante (por ejemplo, cuántos intentos lleva contra qué límite).
 
 Para retomar, resolvé lo que falta y volvé a pasar el issue a `ronin:in-progress`.
 

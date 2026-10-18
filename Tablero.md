@@ -1,4 +1,4 @@
-Una página con lo que está haciendo ronin, desde la que también se le pueden pedir los comandos más usados, revisar cualquier PR archivo por archivo, seguir las exploraciones de cada app y, los administradores, desplegar. Se ve solo por la tailnet y pide entrar con GitHub; lo que hagas desde ahí queda en GitHub a tu nombre. El diseño completo está en `docs/DESIGN.md` §15.
+Una página con lo que está haciendo ronin, desde la que también se le pueden pedir los comandos más usados, revisar cualquier PR archivo por archivo, seguir las exploraciones de cada app y, quien tenga permiso, desplegar. Desde **Ajustes** se configura casi todo sin tocar el servidor. Se ve solo por la tailnet y pide entrar con GitHub; lo que hagas desde ahí queda en GitHub a tu nombre. El diseño completo está en `docs/DESIGN.md` §15.
 
 ## Qué muestra
 
@@ -26,7 +26,7 @@ Una página con lo que está haciendo ronin, desde la que también se le pueden 
 
 Se actualiza sola, sin recargar la página.
 
-**Pedidos del portal:** lo que la gente pide desde el portal de pedidos tiene su propia página en el tablero (`/pedidos`), que abre con los pendientes, con la actividad de cada pedido y su issue y su PR, y la pestaña *Usuarios*, solo para administradores, para administrar quién entra. Ver [Portal de pedidos](Portal-de-pedidos).
+**Pedidos del portal:** lo que la gente pide desde el portal de pedidos tiene su propia página en el tablero (`/pedidos`), que abre con los pendientes, con la actividad de cada pedido y su issue y su PR, y sus cuentas en [Ajustes → Usuarios](#ajustes). Ver [Portal de pedidos](Portal-de-pedidos).
 
 ## Pedirle algo a ronin
 
@@ -114,11 +114,11 @@ ronin aplica cada comentario como si lo hubieras escrito en GitHub y responde en
 
 Arriba, en el PR:
 - **Comentario general**: para decidir sobre varias fichas a la vez ("los de mobile se resuelven con F-0003") o lo que no querés que vuelva a proponer.
-- **Aprobar…**: muestra qué fichas abren su issue y cuáles quedan rechazadas, y te avisa si alguna quedó sin revisar. Aprueba el PR a tu nombre; ronin marca las fichas, abre un issue por cada una y mergea. No deja aprobar mientras ronin está aplicando un comentario.
+- **Aprobar…**: muestra qué fichas abren su issue (asignado a ronin, que lo empieza solo) y cuáles quedan rechazadas, y te avisa si alguna quedó sin revisar. Aprueba el PR a tu nombre; ronin marca las fichas, abre un issue por cada una, se lo asigna y mergea. No deja aprobar mientras ronin está aplicando un comentario.
 
 ## Despliegues
 
-Solo para administradores. El botón **Despliegues**, arriba a la izquierda, abre una página para publicar los releases de cada repo desde el tablero. Un despliegue es un release de GitHub: ronin sube el tag que escribas y crea el release, y el workflow del repo hace el resto (construir, desplegar). Mientras corre el workflow de un release, el botón dice *en curso*. Cada administrador ve solo los repos a los que tiene acceso, y solo en esos puede publicar.
+Para administradores, y para quien tenga permiso de desplegar ese repo ([Ajustes → Usuarios](#ajustes)). El botón **Despliegues**, arriba a la izquierda, abre una página para publicar los releases de cada repo desde el tablero. Un despliegue es un release de GitHub: ronin sube el tag que escribas y crea el release, y el workflow del repo hace el resto (construir, desplegar). Mientras corre el workflow de un release, el botón dice *en curso*. Cada administrador ve solo los repos a los que tiene acceso, y solo en esos puede publicar.
 
 Cada repo con `deploy` en `repos.json` tiene su tarjeta:
 - **Lo mergeado sin desplegar,** un cambio por PR, con las apps que toca y "del pedido P-n" si salió del portal. Donde el repo lo permite, cada PR tiene **Desplegar solo este**.
@@ -162,12 +162,35 @@ Si el repo sincroniza sus issues con Linear, el tablero y ronin lo aprovechan:
 
 Sin key, nada de esto aparece y el tablero funciona igual.
 
+## Ajustes
+
+El engranaje junto a *ronin*, arriba a la izquierda, abre **Ajustes** (`/ajustes`): la configuración de ronin que antes solo se cambiaba en el servidor, en `.env` o en `repos.json`. Cada campo se guarda al salir de él, vale al momento (sin reiniciar) y queda en el **Registro**. El diseño completo está en `docs/DESIGN.md` §19.
+
+**Tu cuenta,** para todos:
+- **Perfil:** tu nombre, tu correo (GitHub no se lo da al tablero: sin él no te llega ningún correo), quién sos en cada equipo de Linear y el tema.
+- **Notificaciones:** qué correos de ronin te llegan, repo por repo: *Pedido para el equipo*, *Pedido para revisar*, *Propuestas de una reunión* y *Bloqueos*. Las elegís vos y nadie más las cambia. Hasta que elijas, te llega lo de antes (si tu correo estaba en `portal.notifyTo` o en `NOTIFY_TO`). Lo que no le llega a nadie va a `NOTIFY_TO`.
+
+**Administración,** solo para administradores:
+- **General:** duración de las sesiones del tablero y del portal, cuánto se reusa lo leído de GitHub y los pedidos por día del portal.
+- **Usuarios:** todos en un solo lugar, con un filtro *Todos · Equipo · Portal*.
+  - **El equipo** entra con GitHub. Su **rol** es *Administrador* o *Miembro*; los de `DASHBOARD_ADMINS` son administradores de respaldo y no se les quita el rol desde aquí.
+  - **Entrada:** "quien tenga acceso en GitHub" o "solo la lista". Mientras nadie la elija, manda `DASHBOARD_ALLOWED_USERS`, como antes.
+  - **Qué puede hacer un miembro en cada repo:** un conjunto (*Todo*, que es como antes; *Reuniones y pedidos*; *Solo lectura*) o *Personalizado*, sobre subir notas, aprobar reuniones y las acciones del tablero. **Desplegar** se da aparte, repo por repo. También se le puede ocultar un repo. Nunca más de lo que le da GitHub.
+  - **Los usuarios del portal** (rol *Usuario*) son las cuentas del [Portal de pedidos](Portal-de-pedidos): sus apps, sus pedidos por día, el enlace de la contraseña y desactivarlas. *Agregar persona* pregunta si es del equipo o del portal.
+- **Repos:** una página por repo con lo que se escribe en `repos.json`: nombre en el portal, rama base, las apps (en el portal, nombre, descripción, exploración nocturna y proyecto de Linear), la key de Linear (el nombre de la variable de `.env`), despliegues y el modelo de los agentes del repo. Antes de escribir, ronin lo valida y guarda una copia del anterior. Agregar o quitar un repo, y sus rutas, se sigue haciendo en el archivo.
+- **Agentes:** modelo y esfuerzo (también por tipo de tarea), topes de tiempo, concurrencia y reintentos antes de bloquear.
+- **Exploración** y **Previews:** la ventana nocturna y sus topes; cuánto vive una preview y cuántas a la vez.
+- **Conexiones:** si cada credencial de `.env` está y si GitHub responde (y cuándo vence el token), nunca su valor; y un correo de prueba.
+
+Cada valor dice de dónde viene (`.env`, *Por defecto* o *Cambiado en el tablero*) y ofrece *Volver al de .env*. Los secretos, rutas y puertos solo se ven: se cambian en `.env`.
+
 ## Quién entra y qué ve
 
-- **Administradores** (`DASHBOARD_ADMINS`): ven todos los repos, administran las cuentas del portal de pedidos y despliegan.
+- **Administradores** (`DASHBOARD_ADMINS` y los que se hagan administradores en Ajustes): ven todos los repos, despliegan y manejan Ajustes.
 - **Cualquier otra persona** ve los repos de `repos.json` en los que puede gestionar issues (*triage* o más) en GitHub. El tablero se lo pregunta a GitHub con su sesión y lo vuelve a consultar cada 10 minutos: si le dan o le sacan acceso a un repo, el tablero lo sigue. Solo lectura no alcanza, porque el tablero muestra transcripts, costos y previews.
 - **Qué queda afuera:** de un repo que no ve, nada aparece en la lista, en *Hoy*, en la búsqueda, en la cola ni en el uso de las cuentas de Claude. Si lo pide por número, el tablero responde que no existe.
-- **Quién entra:** quien tenga al menos un repo que ver. `DASHBOARD_ALLOWED_USERS`, si tiene logins, limita además quién entra.
+- **Quién entra:** quien tenga al menos un repo que ver. La *Entrada* de Ajustes (o, mientras no se elija, `DASHBOARD_ALLOWED_USERS`) limita además quién entra.
+- **Qué puede hacer en cada repo:** lo que diga [Ajustes → Usuarios](#ajustes); sin configurar, todo menos desplegar.
 - **Panel de la derecha:** en *Hoy*, dice con qué acceso entraste.
 - **La red:** para que otra persona llegue al tablero, también necesita acceso por Tailscale al puerto 8443 de la máquina (ver abajo).
 
@@ -179,14 +202,16 @@ El tablero lo sirve el servidor de ronin (ver [Webhooks](Webhooks)), en un liste
 2. Completá en `.env`:
    - `DASHBOARD_GITHUB_CLIENT_ID` y `DASHBOARD_GITHUB_CLIENT_SECRET`, los de la OAuth App.
    - `DASHBOARD_SESSION_SECRET`: `openssl rand -hex 32`. Si lo cambiás, se cierran todas las sesiones.
-   - `DASHBOARD_ADMINS`: los logins de GitHub que ven todo, separados por coma.
-   - `DASHBOARD_ALLOWED_USERS` (opcional): si tiene logins, solo ellos y los administradores entran. Vacío, entra quien pueda gestionar issues en algún repo. Si falta `DASHBOARD_ADMINS`, los de esta lista son los administradores, como antes.
+   - `DASHBOARD_ADMINS`: los logins de GitHub que ven todo, separados por coma. Son los administradores de respaldo; los demás se agregan en Ajustes.
+   - `DASHBOARD_ALLOWED_USERS` (opcional): si tiene logins, solo ellos y los administradores entran, hasta que se elija la Entrada en Ajustes. Vacío, entra quien pueda gestionar issues en algún repo.
    - `DASHBOARD_URL`: la URL de arriba, sin barra al final.
 3. `pnpm build && pnpm server:setup`.
 
+Lo que se cambia en Ajustes queda en `SETTINGS_DATA_DIR` (por defecto `settings-data/`, fuera de git): es la única copia, respaldalo como `portal-data/`.
+
 ## Entrar
 
-Abrí `DASHBOARD_URL` desde un equipo con Tailscale (desde la LAN también, por la misma URL) y entrá con GitHub. GitHub te pide aceptar el permiso `repo`: con él el tablero comenta y aprueba a tu nombre. Si lo destildás, no te deja entrar. La sesión dura 7 días (`DASHBOARD_SESSION_DAYS`) y guarda ese permiso cifrado; al salir, el tablero lo revoca en GitHub. Si alguien sale de `DASHBOARD_ALLOWED_USERS`, deja de entrar en el momento, aunque tenga la sesión abierta. Si pierde en GitHub el acceso a todos los repos, deja de entrar en 10 minutos como mucho.
+Abrí `DASHBOARD_URL` desde un equipo con Tailscale (desde la LAN también, por la misma URL) y entrá con GitHub. GitHub te pide aceptar el permiso `repo`: con él el tablero comenta y aprueba a tu nombre. Si lo destildás, no te deja entrar. La sesión dura 7 días (`DASHBOARD_SESSION_DAYS`) y guarda ese permiso cifrado; al salir, el tablero lo revoca en GitHub. Si alguien sale de la lista (con la Entrada en "solo la lista"), deja de entrar en el momento, aunque tenga la sesión abierta. Si pierde en GitHub el acceso a todos los repos, deja de entrar en 10 minutos como mucho.
 
 Si en la pantalla de GitHub aparece **Request access** junto a una organización (por ejemplo `redmotos`), pedilo y que un admin lo apruebe: sin eso, el tablero no puede comentar en sus repos.
 
@@ -205,5 +230,8 @@ El 8443 queda fuera del rango que la política de Tailscale les abre a usuarios 
 - **Un release quedó *en curso* mucho tiempo:** ronin espera hasta 2 horas a que aparezca un run del workflow con ese tag; si no aparece, lo marca *sin workflow* (el repo no despliega con ese tag). Si el webhook no tiene `workflow_run`, el estado se actualiza recién con el tick.
 - **Un release dice *falló*, pero lo volviste a correr en GitHub y terminó bien:** se actualiza con el webhook `workflow_run` del re-run, o con el tick. Pasados 30 días del fallo ronin deja de mirarlo.
 - **"Se subió el tag, pero no se pudo crear el release":** el tag ya está en GitHub, y un workflow que corre con tags puede estar desplegando. Creá el release a mano en GitHub sobre ese tag, o borrá el tag si no querías desplegar.
-- **No aparece *Despliegues*:** solo la ven los administradores, y solo si algún repo tiene `deploy` en `repos.json`.
+- **No aparece *Despliegues*:** la ven los administradores y quien tenga permiso de desplegar, y solo si algún repo tiene `deploy` en `repos.json`.
+- **"No tienes permiso para …" al pedir algo:** tus permisos en ese repo no lo incluyen. Un administrador los ve y los cambia en Ajustes → Usuarios.
+- **No te llegan correos:** revisá que tu Perfil tenga correo y qué elegiste en Notificaciones. *Ajustes → Conexiones → Mandar prueba* (para administradores) dice si Gmail manda.
+- **Un cambio en Ajustes → Repos no se guardó:** el aviso dice qué regla de `repos.json` no pasaba; el archivo queda como estaba. Las copias anteriores están en `settings-data/repos-json/`.
 - **No hay uso de una cuenta:** se mide en cada corrida de agente de esa cuenta. Hasta la primera, no hay dato.

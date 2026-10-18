@@ -20,12 +20,12 @@ El diseño vive en el repo, no en esta wiki: el código lo referencia desde sus 
 | `app-manifest.ts` / `app-runtime.ts` / `app-browser.ts` | Leer `ronin.app.json`, levantar la app en su worktree y entrar con cada rol. |
 | `preview.ts` | `/preview`: la app del PR publicada en la tailnet. |
 | `auto-merge.ts` | `/auto-merge` y el label `ronin:auto-merge`. |
-| `interview.ts` | Las preguntas por Remote Control cuando falta información. |
 | `help.ts` | `/help`, comandos mal escritos y la chuleta de los PRs. |
 | `changelog.ts` | Qué releases faltan publicar en el repo de changelog. |
 | `worktree.ts` | Un worktree aislado por tarea. |
 | `stack.ts` / `checklist.ts` | PRs apilados y checklist de slices del issue de tracking. |
 | `claim.ts` / `concurrency.ts` | Coordinación entre runners y paralelismo dentro de un tick. |
-| `server/` | El servidor de ronin: los webhooks de GitHub (un handler por evento), el login y la API del tablero. |
+| `server/` | El servidor de ronin: los webhooks de GitHub (un handler por evento), el login y la API del tablero, con Ajustes (el equipo y sus permisos, los repos). |
 | `web/` | La aplicación web del tablero. |
+| `settings.ts` / `notifications.ts` | Los valores de Ajustes por encima de `.env`, y a quién del equipo va cada correo. |
 | `run-record.ts` / `claude-usage.ts` | El registro de cada corrida de agente y el uso de cada cuenta de Claude, que lee el tablero. |
