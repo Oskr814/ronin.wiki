@@ -1,4 +1,4 @@
-Una página con lo que está haciendo ronin, desde la que también se le pueden pedir los comandos más usados, revisar cualquier PR archivo por archivo, seguir las exploraciones de cada app y, quien tenga permiso, desplegar. Desde **Ajustes** se configura casi todo sin tocar el servidor. Se ve solo por la tailnet y pide entrar con GitHub; lo que hagas desde ahí queda en GitHub a tu nombre. El diseño completo está en `docs/DESIGN.md` §15.
+Una página con lo que está haciendo ronin, desde la que también se le pueden pedir los comandos más usados, decidir los PRs de ronin desde su descripción, revisar cualquier PR archivo por archivo, seguir las exploraciones de cada app y, quien tenga permiso, desplegar. Desde **Ajustes** se configura casi todo sin tocar el servidor. Se ve solo por la tailnet y pide entrar con GitHub; lo que hagas desde ahí queda en GitHub a tu nombre. El diseño completo está en `docs/DESIGN.md` §15.
 
 ## Qué muestra
 
@@ -18,6 +18,7 @@ Una página con lo que está haciendo ronin, desde la que también se le pueden 
   - Su estado: si el PR tiene conflictos, sus checks y la review.
   - Lo que hicieron los agentes: la última corrida, o la que está corriendo con sus últimos pasos en vivo.
   - Pestañas con la descripción del issue, la de su PR y los comentarios, como en GitHub. La del PR dice además dónde está: abierto, draft, mergeado o cerrado; si está aprobado y por quién (o quién pidió cambios); si tiene auto-merge (`ronin:auto-merge`); sus checks y si tiene conflictos.
+  - En un PR de ronin, la descripción por secciones y las decisiones en el encabezado: **Aprobar y mergear**, **Pedir un ajuste** o **Cerrar** (ver abajo).
   - La pestaña **Archivos**, con el diff del PR, para revisarlo (ver abajo).
   - El PR de exploración se abre como la página de su app, con las pestañas **Fichas**, **Corridas** e **Inventario** (ver abajo).
   - El transcript completo de cada corrida, paso a paso, se abre desde ahí.
@@ -25,6 +26,18 @@ Una página con lo que está haciendo ronin, desde la que también se le pueden 
 - **Abajo:** el uso de cada cuenta de Claude (ventana de 5 horas y semanal), los agentes corriendo, la cola, las previews y el último tick.
 
 Se actualiza sola, sin recargar la página.
+
+**Con el teclado,** en la ficha y mientras no estés escribiendo:
+
+| Teclas | Qué hace |
+|---|---|
+| `1`–`9` | Va a una pestaña, en el orden en que aparecen |
+| `j` / `k` | Siguiente o anterior sección de la descripción, comentario, archivo (en Archivos) o ficha (en Fichas) |
+| `d` / `u` | Media página abajo o arriba |
+| `gg` / `G` | Al inicio o al final |
+| `]p` / `[p` | Siguiente o anterior PR de ronin que espera tu decisión |
+| `A` / `P` / `X` | En un PR de ronin: aprobar y mergear, pedir un ajuste o cerrar |
+| `?` | La ayuda con todos los atajos |
 
 **Pedidos del portal:** lo que la gente pide desde el portal de pedidos tiene su propia página en el tablero (`/pedidos`), que abre con los pendientes, con la actividad de cada pedido y su issue y su PR, y sus cuentas en [Ajustes → Usuarios](#ajustes). Ver [Portal de pedidos](Portal-de-pedidos).
 
@@ -43,14 +56,25 @@ El botón **Acciones** de la ficha muestra lo que se le puede pedir a ese issue 
 
 Al terminar, el issue aparece en la lista y se abre su ficha. Con la sincronización, aparece también en Linear.
 
-El tablero escribe el comando por vos, con tu cuenta de GitHub: por ejemplo `@ronin-agent /resolve-conflicts` en el PR. Antes de enviarlo ves el comentario tal como va a quedar. Desde ahí es igual que si lo hubieras escrito en GitHub: ronin le pone 👀, lo hace y responde en el mismo issue o PR. `/fix-comments` se pide al mandar una revisión (ver abajo). Para lo demás (`/spike`, pedidos en palabras) se sigue comentando en GitHub; ver [Comandos](Comandos).
+El tablero escribe el comando por vos, con tu cuenta de GitHub: por ejemplo `@ronin-agent /resolve-conflicts` en el PR. Antes de enviarlo ves el comentario tal como va a quedar. Desde ahí es igual que si lo hubieras escrito en GitHub: ronin le pone 👀, lo hace y responde en el mismo issue o PR. En un PR de ronin, los ajustes se piden con **Pedir un ajuste** (ver abajo). Para lo demás (`/spike`, pedidos en palabras) se sigue comentando en GitHub; ver [Comandos](Comandos).
+
+## Decidir un PR de ronin
+
+Un PR que abrió ronin se decide leyendo su descripción, que viene siempre con las mismas secciones: **Qué se pidió**, **Qué cambió** (con las capturas), **Cómo se verificó** (lo que probó y lo que no), **Decisiones propias** y **Fuera de alcance**. La pestaña **Descripción** las muestra por separado y destaca las decisiones propias: lo que el pedido no definía y ronin decidió por su cuenta, con el porqué. Es lo que más vale mirar.
+
+En el encabezado de la ficha, en todas las pestañas, están las tres decisiones. Cada una se despliega debajo del botón y te muestra qué se va a mandar, a tu nombre:
+- **Aprobar y mergear** (`A`, y `↵` confirma): aprueba el PR y le pide el auto-merge a ronin (`@ronin-agent /auto-merge`), que lo mergea cuando pasen los checks. Si ya tiene auto-merge o tiene conflictos, solo aprueba.
+- **Pedir un ajuste** (`P`, y `Ctrl ↵` manda): escribís qué debería cambiar y queda comentado como `@ronin-agent <lo que escribiste>`. ronin lo aplica y responde. Si dejaste comentarios en líneas de **Archivos**, van con el ajuste: se manda tu revisión y después `@ronin-agent /fix-comments` con tu texto.
+- **Cerrar** (`X`, y `Ctrl ↵` confirma): un motivo opcional, que queda como comentario, y el PR cerrado. **Cerrar también el issue** viene marcado: si el issue queda abierto, ronin lo bloquea y te avisa, porque se queda sin PR para seguir.
+
+En un PR de ronin, **Archivos** sirve para comentar líneas pero no tiene **Terminar revisión**: tus comentarios pendientes los lleva **Pedir un ajuste**, y la barra dice cuántos hay. Un PR de ronin en draft (un spec) se revisa como el de una persona.
 
 ## Revisar un PR
 
-La pestaña **Archivos** de la ficha de un PR es "Files changed" en el tablero (en un issue, muestra los del PR que avanza):
+Así se revisa el PR de una persona; uno de ronin se decide como dice arriba. La pestaña **Archivos** de la ficha de un PR es "Files changed" en el tablero (en un issue, muestra los del PR que avanza):
 - **A la izquierda**, los archivos por carpeta, con filtro, sus +/−, las conversaciones sin resolver, lo que tenés pendiente (✎) y cuántos marcaste como vistos.
 - **A la derecha**, el diff, unificado o lado a lado, con cada conversación bajo su línea. "Mostrar más líneas" abre el código de alrededor. Los diffs muy grandes y los archivos vistos empiezan plegados.
-- `j`/`k` pasa de archivo, `v` lo marca como visto y salta al siguiente, `r` abre la revisión.
+- `j`/`k` pasa de archivo, `v` lo marca como visto y salta al siguiente, `r` abre la revisión (en un PR de persona).
 
 Todo lo que hacés queda en GitHub a tu nombre, igual que en "Files changed":
 - **Comentar una línea:** clic en su número. Con Shift+clic en otro número elegís varias líneas. **Comentar archivo**, en el encabezado, comenta el archivo entero.
@@ -61,7 +85,7 @@ Todo lo que hacés queda en GitHub a tu nombre, igual que en "Files changed":
 **La revisión.** Como en GitHub, podés **Comentar ya** o **Empezar una revisión**. Una revisión empezada es la revisión pendiente de GitHub: lo que sumás queda como *Pendiente* (con editar y borrar), nadie más lo ve, y la encontrás igual en github.com o en otro dispositivo. Para mandarla, **Terminar revisión ▾** (arriba en la ficha, en la barra de Archivos, o `r`), que se despliega debajo del botón:
 - un resumen opcional;
 - **Comentar**, **Aprobar** o **Pedir cambios**. En tu propio PR solo podés comentar, porque GitHub no deja aprobarlo ni pedirle cambios;
-- en un PR de ronin, **Que ronin los atienda ahora**: después de la revisión le comenta `@ronin-agent /fix-comments` a tu nombre. Hace falta porque ronin no lee el resumen de una revisión, y comentar solo no hace que corrija;
+- en un draft de ronin, **Que ronin los atienda ahora**: después de la revisión le comenta `@ronin-agent /fix-comments` a tu nombre. Hace falta porque ronin no lee el resumen de una revisión, y comentar solo no hace que corrija;
 - **Descartar** borra la revisión pendiente con todo lo que tenía.
 
 Al aprobar o pedir cambios, el PR lo muestra enseguida (*aprobado*, *cambios pedidos*) en la ficha, la lista, Hoy y el pedido, sin esperar a la próxima lectura de GitHub.
