@@ -22,7 +22,7 @@ Una página con lo que está haciendo ronin, desde la que también se le pueden 
   - La pestaña **Archivos**, con el diff del PR, para revisarlo (ver abajo).
   - El PR de exploración se abre como la página de su app, con las pestañas **Fichas**, **Corridas** e **Inventario** (ver abajo).
   - El transcript completo de cada corrida, paso a paso, se abre desde ahí.
-- **A la derecha:** el motivo de un bloqueo y cómo destrabarlo, las slices con sus PRs y checks, la preview con su URL (mientras ronin prepara los datos de prueba, lo dice y la URL todavía no se abre) y los datos de la corrida (modelo, cuenta, duración, costo).
+- **A la derecha:** los links al issue o PR en GitHub y, si tiene, a su issue de Linear (con estado, proyecto y ciclo); el motivo de un bloqueo y cómo destrabarlo, las slices con sus PRs y checks, la preview con su URL y el commit en el que está (mientras ronin prepara los datos de prueba, lo dice y la URL todavía no se abre; mientras se actualiza con un commit nuevo, dice "actualizándose") y los datos de la corrida (modelo, cuenta, duración, costo).
 - **Abajo:** el uso de cada cuenta de Claude (ventana de 5 horas y semanal), los agentes corriendo, la cola, las previews y el último tick.
 
 Se actualiza sola, sin recargar la página.
@@ -35,8 +35,9 @@ Se actualiza sola, sin recargar la página.
 | `j` / `k` | Siguiente o anterior sección de la descripción, comentario, archivo (en Archivos) o ficha (en Fichas) |
 | `d` / `u` | Media página abajo o arriba |
 | `gg` / `G` | Al inicio o al final |
-| `]p` / `[p` | Siguiente o anterior PR de ronin que espera tu decisión |
+| `]p` / `[p` | Siguiente o anterior PR de ronin que espera tu decisión, en el orden de la barra lateral, repo por repo, desde el PR abierto |
 | `A` / `P` / `X` | En un PR de ronin: aprobar y mergear, pedir un ajuste o cerrar |
+| `M` | Abre o cierra el menú **Acciones**; ahí `1`–`9` piden una acción, `j`/`k` (o `↓`/`↑`) se mueven y `↵` pide la elegida |
 | `?` | La ayuda con todos los atajos |
 
 **Pedidos del portal:** lo que la gente pide desde el portal de pedidos tiene su propia página en el tablero (`/pedidos`), que abre con los pendientes, con la actividad de cada pedido y su issue y su PR, y sus cuentas en [Ajustes → Usuarios](#ajustes). Ver [Portal de pedidos](Portal-de-pedidos).
@@ -45,7 +46,7 @@ Se actualiza sola, sin recargar la página.
 
 El botón **Acciones** de la ficha muestra lo que se le puede pedir a ese issue o PR en ese momento:
 - Resolver conflictos (`/resolve-conflicts`).
-- Levantar, actualizar o bajar la preview (`/preview`, `/preview stop`). Podés agregar qué preparar.
+- Levantar, actualizar o bajar la preview (`/preview`, `/preview stop`). Podés agregar qué preparar. Con cada commit nuevo del PR la preview se actualiza sola; *Actualizar la preview* la levanta de cero.
 - Activar o desactivar el auto-merge (`/auto-merge`).
 - En un issue bloqueado, **Responder y destrabar**: escribís la respuesta, queda comentada a tu nombre en el issue y ronin lo vuelve a pasar a `ronin:in-progress`.
 
@@ -56,7 +57,7 @@ El botón **Acciones** de la ficha muestra lo que se le puede pedir a ese issue 
 
 Al terminar, el issue aparece en la lista y se abre su ficha. Con la sincronización, aparece también en Linear.
 
-El tablero escribe el comando por vos, con tu cuenta de GitHub: por ejemplo `@ronin-agent /resolve-conflicts` en el PR. Antes de enviarlo ves el comentario tal como va a quedar. Desde ahí es igual que si lo hubieras escrito en GitHub: ronin le pone 👀, lo hace y responde en el mismo issue o PR. En un PR de ronin, los ajustes se piden con **Pedir un ajuste** (ver abajo). Para lo demás (`/spike`, pedidos en palabras) se sigue comentando en GitHub; ver [Comandos](Comandos).
+El tablero escribe el comando por vos, con tu cuenta de GitHub: por ejemplo `@ronin-agent /resolve-conflicts` en el PR. Antes de enviarlo ves el comentario tal como va a quedar; el diálogo abre con el foco en el texto y `Ctrl ↵` comenta. Desde ahí es igual que si lo hubieras escrito en GitHub: ronin le pone 👀, lo hace y responde en el mismo issue o PR. En un PR de ronin, los ajustes se piden con **Pedir un ajuste** (ver abajo). Para lo demás (`/spike`, pedidos en palabras) se sigue comentando en GitHub; ver [Comandos](Comandos).
 
 ## Decidir un PR de ronin
 
@@ -66,6 +67,8 @@ En el encabezado de la ficha, en todas las pestañas, están las tres decisiones
 - **Aprobar y mergear** (`A`, y `↵` confirma): aprueba el PR y le pide el auto-merge a ronin (`@ronin-agent /auto-merge`), que lo mergea cuando pasen los checks. Si ya tiene auto-merge o tiene conflictos, solo aprueba.
 - **Pedir un ajuste** (`P`, y `Ctrl ↵` manda): escribís qué debería cambiar y queda comentado como `@ronin-agent <lo que escribiste>`. ronin lo aplica y responde. Si dejaste comentarios en líneas de **Archivos**, van con el ajuste: se manda tu revisión y después `@ronin-agent /fix-comments` con tu texto.
 - **Cerrar** (`X`, y `Ctrl ↵` confirma): un motivo opcional, que queda como comentario, y el PR cerrado. **Cerrar también el issue** viene marcado: si el issue queda abierto, ronin lo bloquea y te avisa, porque se queda sin PR para seguir.
+
+Mientras escribís, el texto no se pierde con los refrescos del tablero. Con el foco fuera del texto, `1`–`3` suman una frase rápida al ajuste, `I` marca o desmarca *Cerrar también el issue* y `Ctrl ↵` manda igual; cualquier otra tecla vuelve al texto.
 
 En un PR de ronin, **Archivos** sirve para comentar líneas pero no tiene **Terminar revisión**: tus comentarios pendientes los lleva **Pedir un ajuste**, y la barra dice cuántos hay. Un PR de ronin en draft (un spec) se revisa como el de una persona.
 

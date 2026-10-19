@@ -10,7 +10,7 @@ Cuando ronin ya procesó un comentario, le deja una reacción 👀. Si falla, no
 | Hilo de review de un PR de un humano (no fork) | `@ronin-agent <pedido>` | Lee el hilo y el código al que apunta. Si el pedido es concreto lo aplica; si es una pregunta, la responde. |
 | PR de un humano (comentario general, o fork) | `@ronin-agent <pedido>` | Corre una review de solo lectura, enfocada en tu pedido. |
 | Cualquier PR (no fork) | `@ronin-agent /fix-comments` | Aplica en un solo pase los hilos de review abiertos. |
-| Cualquier PR (no fork) | `@ronin-agent /preview [app] [qué datos querés]` | Levanta la app del PR y te pasa una URL de la tailnet para probarla. |
+| Cualquier PR (no fork) | `@ronin-agent /preview [app] [qué datos querés]` | Levanta la app del PR y te pasa una URL de la tailnet para probarla. Se actualiza sola con cada commit nuevo del PR. |
 | Cualquier PR | `@ronin-agent /auto-merge [off]` | Mergea el PR apenas esté aprobado y con los checks en verde. |
 | Issue sin asignar | `@ronin-agent <pedido>` | Ajusta el alcance, investiga, prototipa o responde, sin abrir un PR. |
 | Issue sin asignar | `@ronin-agent /spike <app> [instrucción]` | Investiga en solo lectura y agrega contexto al issue. |
@@ -70,8 +70,16 @@ ronin levanta la app con el código del PR, su base y sus seeds, usando el `roni
 - los usuarios de prueba de cada rol;
 - qué datos quedaron listos y cuáles no pudo preparar.
 
+**Los datos base.** La primera preview con unos seeds y migraciones dados escribe un catálogo de lo que traen (usuarios, clientes, pedidos, sus casos) y tarda un poco más. Las siguientes con los mismos seeds parten de él: si ya alcanzan para probar el PR, ronin no prepara nada y te dice con qué registros del seed probarlo; si no, crea solo lo que falta.
+
 - **Se baja sola** a la hora de levantarse, o al mergear o cerrar el PR. `@ronin-agent /preview stop` la baja antes.
-- **No se actualiza sola:** si el PR recibe commits nuevos, ronin avisa una vez en el PR, y otro `/preview` la mueve al último commit.
+- **Se actualiza sola** con cada commit nuevo del PR (de ronin aplicando un pedido o de cualquiera), sin que nadie lo pida:
+  - **En el lugar**, si el `ronin.app.json` dice con `rerunOn` qué pasos repetir según los archivos que cambian (ver [Setup](Setup)): ronin mueve la preview al commit nuevo y vuelve a correr solo esos pasos (instalar si cambió el lockfile, migrar si hay migraciones nuevas). La URL, los usuarios y los datos se conservan.
+  - **De cero**, como un `/preview`, si ningún paso declara `rerunOn`, si cambió el `ronin.app.json` o un compose de la app, o si algo falla al actualizar. La URL puede cambiar.
+  - **Los datos:** un modelo barato mira los commits nuevos y decide si cambian lo que hay que probar. Si los cambian, ronin agrega lo que falta sobre lo que ya estaba, sin borrar nada.
+  - Cada actualización deja un comentario corto en el PR: qué commits, qué pasos volvieron a correr (o por qué se levantó de cero) y qué datos se sumaron.
+  - No reinicia la hora: la preview se baja a la hora de haberse levantado la primera vez.
+  - Un `/preview` a mano la sigue levantando de cero; es la salida si algo quedó raro.
 - **Hay un tope** de previews activas a la vez por repo (2 por defecto). Si no queda lugar, ronin te dice qué PRs las tienen.
 
 ## `/auto-merge`: mergear apenas esté listo
